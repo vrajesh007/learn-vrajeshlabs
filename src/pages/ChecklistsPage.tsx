@@ -126,14 +126,21 @@ export function ChecklistsPage() {
                     style={{ marginTop: '0.25rem' }}
                   />
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'minmax(0, 1fr) auto',
+                        alignItems: 'baseline',
+                        gap: '0.65rem',
+                      }}
+                    >
                       <span style={{ color: 'var(--ink)', fontWeight: 500, fontSize: '0.94rem' }}>
                         {item.text}
                       </span>
                       <Link
                         to={item.boundarySlug === 'ai-setup' ? '/ai-setup' : `/boundary/${item.boundarySlug}`}
                         className="mono"
-                        style={{ color: 'var(--accent)', fontSize: '0.74rem' }}
+                        style={{ color: 'var(--accent)', fontSize: '0.74rem', whiteSpace: 'nowrap' }}
                         onClick={(e) => e.stopPropagation()}
                       >
                         Open lab

@@ -159,6 +159,8 @@
   font-size: 0.74rem;
   border: 1px solid var(--line-2);
   color: var(--ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pill--danger {
