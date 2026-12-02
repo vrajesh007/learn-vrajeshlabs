@@ -1,176 +1,91 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { BOUNDARIES, type BoundaryMeta } from '../data/curriculum';
+import { useState, useSyncExternalStore } from 'react';
+import { Link } from 'react-router-dom';
+import { BOUNDARIES } from '../data/curriculum';
+import { ArchitectureGlyph } from './ArchitectureGlyph';
 
-interface NodePos {
-  slug: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-const NODE_POSITIONS: NodePos[] = [
-  { slug: 'browser', x: 24, y: 28, w: 208, h: 78 },
-  { slug: 'network', x: 280, y: 28, w: 224, h: 78 },
-  { slug: 'identity', x: 552, y: 28, w: 220, h: 78 },
-  { slug: 'packaging', x: 24, y: 168, w: 208, h: 78 },
-  { slug: 'ai-review', x: 280, y: 168, w: 224, h: 78 },
-  { slug: 'data', x: 552, y: 168, w: 220, h: 78 },
-  { slug: 'deployment', x: 280, y: 304, w: 224, h: 78 },
+const parts = [
+  { name: 'Browser', zone: 'Client', x: 105, y: 92, mx: 83, my: 68 },
+  { name: 'Network', zone: 'Edge', x: 320, y: 92, mx: 255, my: 68 },
+  { name: 'Identity', zone: 'Server', x: 537, y: 92, mx: 83, my: 219 },
+  { name: 'Code review', zone: 'Server', x: 353, y: 263, mx: 255, my: 219 },
+  { name: 'Database', zone: 'Data', x: 752, y: 92, mx: 83, my: 369 },
+  { name: 'Packaging', zone: 'Build', x: 106, y: 263, mx: 255, my: 369 },
+  { name: 'Deployment', zone: 'Build', x: 691, y: 263, mx: 171, my: 505 },
 ];
 
-const EDGES: { from: string; to: string; path: string; label?: string; lx?: number; ly?: number; dashed?: boolean }[] = [
-  { from: 'browser', to: 'network', path: 'M 232 67 L 280 67', label: 'HTTP', lx: 256, ly: 58 },
-  { from: 'network', to: 'identity', path: 'M 504 67 L 552 67', label: 'Cookie', lx: 528, ly: 58 },
-  { from: 'identity', to: 'ai-review', path: 'M 662 106 L 662 136 L 392 136 L 392 168' },
-  { from: 'ai-review', to: 'data', path: 'M 504 207 L 552 207', label: 'SQL', lx: 528, ly: 198 },
-  { from: 'packaging', to: 'browser', path: 'M 128 168 L 128 106', label: 'dist/', lx: 152, ly: 141, dashed: true },
-  { from: 'packaging', to: 'deployment', path: 'M 128 246 L 128 343 L 280 343', label: 'CI / build', lx: 195, ly: 334, dashed: true },
-  { from: 'ai-review', to: 'deployment', path: 'M 392 246 L 392 304', label: 'Release', lx: 424, ly: 279 },
-  { from: 'data', to: 'deployment', path: 'M 662 246 L 662 343 L 504 343', label: 'Migrations', lx: 586, ly: 334, dashed: true },
+const wires = [
+  { ends: [0,1], d: 'M144 92 C207 92 218 80 275 88', m: 'M118 67 Q166 56 219 66', label: 'HTTP', x: 209, y: 77, mx: 170, my: 52 },
+  { ends: [1,2], d: 'M364 91 C411 91 434 76 505 91', m: 'M272 106 C311 178 80 132 79 192', label: 'Cookie', x: 434, y: 73, mx: 180, my: 143 },
+  { ends: [2,3], d: 'M521 122 C513 184 380 166 358 232', m: 'M108 219 Q162 203 219 217' },
+  { ends: [3,4], d: 'M393 251 C465 251 470 190 570 190 S708 199 739 128', m: 'M269 253 C311 318 108 278 88 343', label: 'SQL', x: 588, y: 180, mx: 169, my: 288 },
+  { ends: [5,0], d: 'M79 240 C43 204 37 154 64 117', m: 'M285 353 C334 342 330 193 328 90 Q327 13 93 26', build: true },
+  { ends: [5,6], d: 'M147 274 C212 276 205 341 281 341 L520 341 C600 341 594 272 654 272', m: 'M248 401 Q254 465 197 483', build: true, label: 'CI / Build', x: 479, y: 332, mx: 263, my: 453 },
+  { ends: [3,6], d: 'M390 262 C477 262 545 244 649 261', m: 'M289 241 C328 287 320 467 210 505', build: true },
 ];
+
+const narrowCanvas = window.matchMedia('(max-width: 650px)');
+const observeCanvas = (update: () => void) => {
+  narrowCanvas.addEventListener('change', update);
+  return () => narrowCanvas.removeEventListener('change', update);
+};
 
 export function SystemMap() {
-  const [selectedSlug, setSelectedSlug] = useState<string>('identity');
-  const navigate = useNavigate();
-
-  const selected: BoundaryMeta =
-    BOUNDARIES.find((b) => b.slug === selectedSlug) ?? BOUNDARIES[0];
-
+  const [selected, setSelected] = useState(0);
+  const mobile = useSyncExternalStore(observeCanvas, () => narrowCanvas.matches);
+  const meta = BOUNDARIES[selected];
   return (
-    <div className="sysmap-shell">
-      <div className="sysmap-canvas-wrap">
-        <svg
-          className="sysmap-svg"
-          viewBox="0 0 796 410"
-          role="img"
-          aria-label="CampusHub 7 System Boundaries architecture map"
-        >
-          <defs>
-            <marker
-              id="arrow"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
-            </marker>
-          </defs>
-
-          {EDGES.map((edge, idx) => {
-            const active = edge.from === selectedSlug || edge.to === selectedSlug;
-            return (
-              <g key={idx}>
-                <path
-                  d={edge.path}
-                  className={`sysmap-edge ${active ? 'sysmap-edge--active' : ''} ${
-                    edge.dashed ? 'sysmap-edge--dashed' : ''
-                  }`}
-                />
-                {edge.label && edge.lx && edge.ly && (
-                  <text
-                    x={edge.lx}
-                    y={edge.ly}
-                    textAnchor="middle"
-                    className="sysmap-node__sub"
-                  >
-                    {edge.label}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-
-          {NODE_POSITIONS.map((pos) => {
-            const meta = BOUNDARIES.find((b) => b.slug === pos.slug);
-            if (!meta) return null;
-            const isSelected = meta.slug === selectedSlug;
-            return (
-              <g
-                key={meta.slug}
-                className={`sysmap-node ${isSelected ? 'is-selected' : ''}`}
-                tabIndex={0}
-                role="button"
-                aria-label={`Boundary ${meta.number}: ${meta.title}. Click to open interactive studio.`}
-                onMouseEnter={() => setSelectedSlug(meta.slug)}
-                onFocus={() => setSelectedSlug(meta.slug)}
-                onClick={() => navigate(meta.route)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    navigate(meta.route);
-                  }
-                }}
-              >
-                <rect
-                  x={pos.x}
-                  y={pos.y}
-                  width={pos.w}
-                  height={pos.h}
-                  rx={8}
-                  className="sysmap-node__box"
-                />
-                <text x={pos.x + 14} y={pos.y + 23} className="sysmap-node__num">
-                  Boundary 0{meta.number}
-                </text>
-                <text x={pos.x + 14} y={pos.y + 45} className="sysmap-node__title">
-                  {meta.shortTitle}
-                </text>
-                <text x={pos.x + 14} y={pos.y + 64} className="sysmap-node__sub">
-                  {meta.layerTag}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        <div className="sysmap-mobile-list" aria-label="System boundaries">
-          {BOUNDARIES.map((b) => (
-            <button
-              key={b.slug}
-              type="button"
-              className={`sysmap-mobile-btn ${b.slug === selectedSlug ? 'is-selected' : ''}`}
-              onClick={() => setSelectedSlug(b.slug)}
-            >
-              <div>
-                <div className="mono" style={{ color: 'var(--accent)', fontSize: '0.76rem' }}>
-                  Boundary 0{b.number}
-                </div>
-                <strong style={{ color: 'var(--ink)' }}>{b.shortTitle}</strong>
-              </div>
-              <span className="pill">{b.layerTag}</span>
-            </button>
-          ))}
-        </div>
+    <section className="atlas" aria-labelledby="map-heading">
+      <div className="atlas-head">
+        <div><svg className="sheet-symbol" width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M5 6v8m1-10h9v10"/><rect x="2" y="2" width="5" height="4" fill="var(--sheet)"/><rect x="2" y="13" width="5" height="4"/><rect x="12" y="13" width="6" height="4"/></svg><h2 id="map-heading">CampusHub architecture</h2></div>
+        <span className="atlas-head__meta">Track 02 <span><i>/</i> System map</span></span>
       </div>
-
-      <aside className="sysmap-inspector" aria-live="polite">
-        <div>
-          <span className="sysmap-inspector__badge">
-            Boundary 0{selected.number} / 07 — {selected.layerTag}
-          </span>
-          <h3>{selected.title}</h3>
-          <p className="sysmap-inspector__sub">{selected.subtitle}</p>
-          <p style={{ fontSize: '0.84rem', color: 'var(--ink-3)', marginBottom: '0.55rem' }}>
-            Where AI-generated code typically breaks here:
-          </p>
-          <ul className="failure-list">
-            {selected.aiFailureModes.map((mode) => (
-              <li key={mode}>{mode}</li>
-            ))}
-          </ul>
+      <div className="atlas-layout">
+        <div className="drawing-sheet">
+          <div className="drawing-legend"><span>Request path</span><span>Build path</span></div>
+          <svg className="architecture" viewBox={mobile ? '0 0 350 578' : '0 0 854 350'} aria-label="CampusHub architecture. Select a boundary to open its studio.">
+            <defs>
+              <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 1 1 -1M0 4 4 0M3 5 5 3" stroke="#9e906d" strokeWidth=".85" /></pattern>
+            </defs>
+            {wires.map((wire) => {
+              const active = wire.ends.includes(selected);
+              const route = mobile ? wire.m : wire.d;
+              return <g key={wire.d} onMouseEnter={() => setSelected(wire.ends[1])} className={['wire',wire.build && 'wire--build',active && 'wire--active'].filter(Boolean).join(' ')}>
+                <path className="wire-trace" d={route} />
+                <path className="wire-signal" d={route} pathLength="100" />
+                {wire.label && <text x={mobile ? wire.mx : wire.x} y={mobile ? wire.my : wire.y}>{wire.label}</text>}
+              </g>;
+            })}
+            {parts.map((part, index) => {
+              const boundary = BOUNDARIES[index];
+              const x = mobile ? part.mx : part.x, y = mobile ? part.my : part.y;
+              return <Link to={boundary.route} key={boundary.slug} aria-label={`Open ${boundary.title}`}
+                onMouseEnter={() => setSelected(index)} onFocus={() => setSelected(index)}
+                className={`drawing-node ${selected === index ? 'is-selected' : ''}`}>
+                <g transform={`translate(${x} ${y})`}>
+                  <rect x="-78" y="-60" width="156" height="131" className="node-target" rx="3" />
+                  <path d="m-49 26 43 -21 53 15 -36 22Z" fill="url(#hatch)" />
+                  <ellipse className="node-registration" cx="0" cy="20" rx="66" ry="26" /><g className="node-object"><ArchitectureGlyph kind={boundary.slug} /></g>
+                  <g className="node-caption" transform="translate(0 56)">
+                    <text textAnchor="middle"><tspan className="node-index">{String(index+1).padStart(2,'0')}</tspan><tspan dx="6">{part.name}</tspan></text>
+                    <text textAnchor="middle" y="17" className="node-zone">{part.zone}</text>
+                  </g>
+                </g>
+              </Link>;
+            })}
+          </svg>
         </div>
-
-        <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.75rem' }}>
-          <Link to={selected.route} className="btn btn--primary" style={{ flex: '1 1 auto' }}>
-            Open Boundary 0{selected.number} Studio
-          </Link>
-        </div>
-      </aside>
-    </div>
+        <aside className="boundary-inspector" aria-live="polite">
+          <div className="inspector-top"><span className="scope-mark" aria-hidden="true">⌖</span> Boundary inspector</div>
+          <div className="inspector-body">
+            <span className="inspector-seq">Boundary 0{meta.number} / 07</span>
+            <h3>{meta.shortTitle}</h3>
+            <div className="inspect-label">What to look for</div>
+            <ul>{meta.aiFailureModes.map(line => <li key={line}>{line}</li>)}</ul>
+          </div>
+          <Link className="inspect-link" to={meta.route}>Open {parts[selected].name.toLowerCase()} studio <span aria-hidden="true">↗</span></Link>
+        </aside>
+      </div>
+      <div className="sheet-foot"><span>Fig. 01 <i>/</i> Application topology</span><span>{mobile ? 'Tap a component to enter its studio' : 'Hover to inspect · Select to enter a studio'}</span></div>
+    </section>
   );
 }

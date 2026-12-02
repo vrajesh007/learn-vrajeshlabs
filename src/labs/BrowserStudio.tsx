@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { BrowserWorkbench, DevTools } from '../components/BrowserWorkbench';
 import { StudioShell } from '../components/StudioShell';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
@@ -35,6 +36,12 @@ export function BrowserStudio() {
   const xss = parseHtmlForXssSandbox(comment);
   const xssExecutes = !isHardened && xss.hasExecutablePayload && !cspEnabled;
 
+  const resetRace = () => {
+    raceSeqRef.current++;
+    setDisplayedSearch('(waiting for query)');
+    setRaceLogs([]);
+  };
+
   const runRaceSimulation = () => {
     const base = raceSeqRef.current + 1;
     raceSeqRef.current = base + 1;
@@ -46,6 +53,7 @@ export function BrowserStudio() {
     ]);
 
     window.setTimeout(() => {
+      if (raceSeqRef.current !== base + 1) return;
       setDisplayedSearch('Results for "CS204 · Systems & Security" (1 course)');
       setRaceLogs((prev) =>
         prev.map((r) => (r.id === base + 1 ? { ...r, status: 'applied' } : r)),
@@ -53,6 +61,7 @@ export function BrowserStudio() {
     }, 220);
 
     window.setTimeout(() => {
+      if (raceSeqRef.current !== base + 1) return;
       if (isHardened) {
         setRaceLogs((prev) =>
           prev.map((r) => (r.id === base ? { ...r, status: 'ignored' } : r)),
@@ -75,6 +84,7 @@ export function BrowserStudio() {
       onModeChange={(next) => {
         setMode(next);
         setBypassResult(null);
+        resetRace();
       }}
       tabs={[
         { id: 'xss', label: '1. XSS & DOM Trust' },
@@ -90,17 +100,17 @@ export function BrowserStudio() {
       currentBoundaryIndex={0}
     >
       {tab === 'xss' && (
-        <div className="studio-split">
+        <BrowserWorkbench title="Course discussion" path="/courses/cs204/discussion">
           <section className="pane">
             <div className="pane__head">
-              <span className="pane__title">CampusHub Discussion Comment Box</span>
+              <span className="pane__title">Course discussion</span>
               <span className={`pill ${xssExecutes ? 'pill--danger' : 'pill--safe'}`}>
-                {xssExecutes ? 'XSS Executed' : 'Safe Text Render'}
+                {xssExecutes ? 'Active markup flagged' : 'Text inspected'}
               </span>
             </div>
             <div className="pane__body">
               <div className="field">
-                <label htmlFor="xss-input">Type any student comment (or pick an attack payload)</label>
+                <label htmlFor="xss-input">Student comment</label>
                 <textarea
                   id="xss-input"
                   className="textarea mono"
@@ -151,7 +161,7 @@ export function BrowserStudio() {
                 {isHardened
                   ? `Rendered via textContent — browser displayed literal characters: ${comment || '(empty)'}`
                   : xssExecutes
-                    ? 'DANGER: innerHTML parsed the injected node as live HTML and executed attacker JavaScript in Mira\'s session.'
+                    ? 'This input contains active markup. The inspector flags the risk of inserting it as HTML.'
                     : xss.hasExecutablePayload && cspEnabled
                       ? 'Defense in depth: innerHTML injected the broken node, but Content-Security-Policy blocked the inline script handler.'
                       : 'No executable HTML payload detected in this comment.'}
@@ -159,44 +169,22 @@ export function BrowserStudio() {
             </div>
           </section>
 
-          <section className="pane">
+          <DevTools panel="Elements">
             <div className="pane__head">
-              <span className="pane__title">X-Ray: Parsed DOM Tokens &amp; Sink Diff</span>
+              <span className="pane__title">Document tree</span>
               <span className="pill">{isHardened ? 'textContent' : 'innerHTML'}</span>
             </div>
             <div className="pane__body">
-              <div className="packet-track">
-                {xss.tokens.length === 0 ? (
-                  <div className="packet-hop">
-                    <div className="packet-hop__code">Empty input — 0 DOM nodes created.</div>
-                  </div>
-                ) : (
-                  xss.tokens.map((tok, i) => (
-                    <div
-                      key={i}
-                      className={`packet-hop ${
-                        !isHardened && tok.kind === 'danger' ? 'packet-hop--danger' : 'packet-hop--safe'
-                      }`}
-                    >
-                      <div className="packet-hop__head">
-                        <span>
-                          {isHardened
-                            ? 'TEXT_NODE (escaped)'
-                            : tok.kind === 'danger'
-                              ? 'EXECUTABLE_DOM_NODE'
-                              : tok.kind === 'tag'
-                                ? 'HTML_ELEMENT'
-                                : 'TEXT_NODE'}
-                        </span>
-                        <span>{!isHardened && tok.kind === 'danger' ? 'EXPLOIT' : 'SAFE'}</span>
-                      </div>
-                      <div className="packet-hop__code">{tok.text}</div>
-                      {!isHardened && tok.reason && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--danger)' }}>{tok.reason}</div>
-                      )}
+              <div className="bw-dom">
+                <div className="bw-dom-root">#document <span> / article.comment</span></div>
+                {comment.length === 0 ? <p className="bw-dom-empty">No child nodes.</p> :
+                  (isHardened ? [{ text: comment, kind: 'text' as const, reason: '' }] : xss.tokens).map((tok, i) => (
+                    <div key={i} className={`bw-dom-child ${tok.kind === 'danger' ? 'bw-dom-child--flagged' : ''}`}>
+                      <b>{tok.kind === 'danger' ? 'Flagged element' : tok.kind === 'tag' ? 'Element' : 'Text node'}</b>
+                      <code>{tok.text}</code>
+                      {tok.reason && <small>{tok.reason}</small>}
                     </div>
-                  ))
-                )}
+                  ))}
               </div>
 
               <CodeDiffView
@@ -215,15 +203,15 @@ export function BrowserStudio() {
                 }
               />
             </div>
-          </section>
-        </div>
+          </DevTools>
+        </BrowserWorkbench>
       )}
 
       {tab === 'validation' && (
-        <div className="studio-split">
+        <BrowserWorkbench title="Event checkout" path="/events/checkout">
           <section className="pane">
             <div className="pane__head">
-              <span className="pane__title">CampusHub Event Ticket Checkout</span>
+              <span className="pane__title">Event ticket checkout</span>
               <span className={`pill ${isHardened ? 'pill--safe' : 'pill--danger'}`}>
                 {isHardened ? 'Server-Side Pricing' : 'Client-Trusted Price'}
               </span>
@@ -262,9 +250,9 @@ export function BrowserStudio() {
             </div>
           </section>
 
-          <section className="pane">
+          <DevTools panel="Console">
             <div className="pane__head">
-              <span className="pane__title">X-Ray: Raw HTTP Request vs. Server Handler</span>
+              <span className="pane__title">Request and handler</span>
               <span className="pill">DevTools Console</span>
             </div>
             <div className="pane__body">
@@ -294,15 +282,15 @@ export function BrowserStudio() {
                 }
               />
             </div>
-          </section>
-        </div>
+          </DevTools>
+        </BrowserWorkbench>
       )}
 
       {tab === 'race' && (
-        <div className="studio-split">
+        <BrowserWorkbench title="Course search" path="/courses/search">
           <section className="pane">
             <div className="pane__head">
-              <span className="pane__title">Rapid Course Search Simulator</span>
+              <span className="pane__title">Course search</span>
               <span className={`pill ${isHardened ? 'pill--safe' : 'pill--danger'}`}>
                 {isHardened ? 'AbortController Active' : 'No Cancellation'}
               </span>
@@ -328,40 +316,26 @@ export function BrowserStudio() {
             </div>
           </section>
 
-          <section className="pane">
+          <DevTools panel="Network">
             <div className="pane__head">
-              <span className="pane__title">X-Ray: Overlapping Fetch Timeline</span>
+              <span className="pane__title">Request waterfall</span>
               <span className="pill">{isHardened ? 'Stale response dropped' : 'Last-to-arrive wins'}</span>
             </div>
             <div className="pane__body">
-              <div className="packet-track">
-                {raceLogs.length === 0 ? (
-                  <div className="packet-hop">
-                    <div className="packet-hop__code">
-                      Click the simulation button on the left to watch Request #1 (900ms) race
-                      Request #2 (220ms).
+              <div className="bw-waterfall">
+                {[900, 220].map((delay, i) => {
+                  const log = raceLogs[i];
+                  return (
+                    <div key={log?.id ?? i} className="bw-waterfall-row">
+                      <code>{i === 0 ? 'CS' : 'CS204'}</code>
+                      <div className="bw-waterfall-track"><span
+                        className={log ? 'is-running' : ''}
+                        style={{ width: `${delay / 9}%`, animationDuration: `${delay}ms` }}
+                      /></div>
+                      <small>{delay} ms · {log?.status ?? 'idle'}</small>
                     </div>
-                  </div>
-                ) : (
-                  raceLogs.map((log) => (
-                    <div
-                      key={log.id}
-                      className={`packet-hop ${
-                        log.status === 'ignored'
-                          ? 'packet-hop--safe'
-                          : log.query.startsWith('CS ') && log.status === 'applied'
-                            ? 'packet-hop--danger'
-                            : ''
-                      }`}
-                    >
-                      <div className="packet-hop__head">
-                        <span>{log.query}</span>
-                        <span>{log.status.toUpperCase()}</span>
-                      </div>
-                      <div className="packet-hop__code">Network latency: {log.delayMs}ms</div>
-                    </div>
-                  ))
-                )}
+                  );
+                })}
               </div>
 
               <CodeDiffView
@@ -383,8 +357,8 @@ export function BrowserStudio() {
                 }
               />
             </div>
-          </section>
-        </div>
+          </DevTools>
+        </BrowserWorkbench>
       )}
     </StudioShell>
   );

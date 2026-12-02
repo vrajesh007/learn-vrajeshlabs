@@ -1,0 +1,179 @@
+.bw-window {
+  --browser-trim: #393931;
+  --browser-trim-ink: #e7e6d8;
+  border: 1px solid var(--browser-trim);
+  border-radius: 10px 10px 5px 5px;
+  overflow: clip;
+  box-shadow: 0 9px 22px #0002;
+}
+.bw-chrome {
+  min-height: 42px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 7px 14px;
+  background: var(--browser-trim);
+  color: var(--browser-trim-ink);
+  font: 500 .76rem/1.2 var(--sans);
+}
+.bw-window-lights {display: flex; gap: 5px}
+.bw-window-lights i {width: 8px; height: 8px; border-radius: 100%; background: #c9836d}
+.bw-window-lights i:nth-child(2) {background: #d4af69}
+.bw-window-lights i:nth-child(3) {background: #95a77d}
+.bw-browser-tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 28px;
+  padding: 0 14px; background: #55554a; border-radius: 5px; white-space: nowrap;
+}
+.bw-tab-mark {color: #ead7a5; font: italic 700 1.05rem/1 Georgia, serif}
+.bw-location {
+  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 5px 12px;
+  background: #292a24; border-radius: 12px; color: #bdbeb1;
+  font: 400 .73rem/1.1 var(--mono); overflow-wrap: anywhere;
+}
+.bw-location svg {flex: none}
+.bw-location b {font-weight: 500; color: #e2e1d7}
+.bw-workspace {display: grid; grid-template-columns: minmax(0,.83fr) minmax(0,1.17fr); align-items: stretch}
+.bw-workspace > .pane {
+  color-scheme: light;
+  --bg: #f6f1e7; --surface: #f6f1e7; --surface-2: #eee7d7; --surface-3: #e4dac5;
+  --ink: #26261e; --ink-2: #47473b; --ink-3: #626156;
+  --accent: #76591f; --accent-ink: #fff; --accent-line: #ad9666;
+  --accent-soft: #ede4ce; --code-bg: #fffdf6; --line: #d6cdbb; --line-2: #b9af98;
+  --danger: #973b29; --danger-line: #ca8c79; --danger-soft: #f3e0d7;
+  --safe: #316044; --safe-line: #92ab8f; --safe-soft: #e2eadd;
+  --info: #345a67; --info-soft: #e5eaea; --info-line: #99b1b4;
+  min-width: 0; color: var(--ink-2); background: var(--surface); border: 0; border-radius: 0;
+}
+.bw-workspace > .pane > .pane__head {
+  padding: clamp(20px, 2.3vw, 36px) clamp(16px, 2.5vw, 38px) 5px;
+  flex-direction: column; align-items: flex-start; gap: .6rem;
+  background: none; border: 0;
+}
+.bw-workspace > .pane .pane__title {
+  font: 500 clamp(1.63rem,2.3vw,2.45rem)/1.06 var(--serif); letter-spacing: -.032em; text-wrap: balance;
+}
+.bw-workspace > .pane > .pane__body {padding: 14px clamp(16px, 2.5vw, 38px) clamp(20px, 2.3vw, 36px)}
+.bw-workspace .pane__body {min-width: 0; overflow-wrap: anywhere}
+.bw-workspace .callout {line-height: 1.45}
+.bw-workspace .pane .field label {color: var(--ink); font-weight: 600}
+.bw-window .pill {white-space: normal; line-height: 1.4; font-size: .73rem}
+.bw-inspector {
+  --surface: #23261f; --surface-2: #2b2e26; --surface-3: #34382e; --ink: #eeeede; --ink-2: #d0d1bf;
+  --ink-3: #abae99; --line: #464a3c; --line-2: #606454; --accent: #e1b878;
+  --code-bg: #1d201b; --danger: #efa889; --danger-soft: #412e25; --danger-line: #865a46;
+  --safe: #b8ce9b; --safe-soft: #2b3828; --safe-line: #6c815d; --info: #b0c9c7; --info-soft: #2e3a37; --info-line: #768984;
+  --code-kw: #e3bc81; --code-str: #b4cfaa; --code-num: #e8b7a0; --code-cmt: #b6b6a4;
+  color-scheme: dark; min-width: 0; background: var(--surface); color: var(--ink-2);
+  border-left: 1px solid var(--line);
+}
+.bw-inspector-bar {
+  display: flex; align-items: center; gap: 9px; padding: 0 clamp(16px,2vw,30px);
+  background: var(--surface-2); border-bottom: 1px solid var(--line);
+  color: var(--ink-2); font: 500 .78rem/1.3 var(--mono); cursor: pointer; list-style: none;
+}
+.bw-inspector-bar::-webkit-details-marker, .bw-headers summary::-webkit-details-marker {display: none}
+.bw-inspector-bar strong {margin-left: 7px; padding: 10px 3px 8px; border-bottom: 2px solid var(--accent); font-weight: 500; color: var(--accent)}
+.bw-inspector-bar::after {content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg)}
+.bw-inspector details[open] > .bw-inspector-bar::after {transform: rotate(225deg)}
+.bw-inspector .pane__head {border: 0; background: none; padding: 20px clamp(16px,2vw,30px) 0; flex-wrap: wrap}
+.bw-inspector .pane__title {font: 500 1.03rem/1.25 var(--sans)}
+.bw-inspector .pane__body {padding: 16px clamp(16px,2vw,30px) 26px}
+.bw-inspector .code-panel__bar {flex-wrap: wrap; gap: .25rem}
+.bw-inspector .packet-hop {border-radius: 2px; border-width: 0 0 0 2px}
+.bw-hashes {display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--line)}
+.bw-hash {min-width: 0; padding: 12px 13px 13px 0; display: grid; gap: 10px}
+.bw-hash + .bw-hash {border-left: 1px solid var(--line); padding-inline: 13px 0}
+.bw-hash figcaption {display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--ink)}
+.bw-hash figcaption > span {font: 500 1.4rem/1 var(--serif)}
+.bw-hash small {font: 400 .72rem/1.4 var(--mono); color: var(--ink-3)}
+.bw-hash svg {display: block; width: 100%; background: var(--code-bg); padding: 6px}
+.bw-hash svg .bit-set {fill: var(--accent)}
+.bw-hash svg .bit-empty {fill: var(--line)}
+.bw-hash code {min-width: 0; font: 400 .77rem/1.6 var(--mono); overflow-wrap: anywhere}
+.bw-hash-note {font-size: .88rem; color: var(--ink-2)}
+.bw-hash-note::before {content:''; width: 8px; height: 8px; display: inline-block; background: var(--accent); margin-right: 6px}
+.bw-password-fields {display: grid; grid-template-columns: 1fr 1fr; gap: 12px}
+.bw-password-fields input {min-width: 0}
+.bw-timeline {padding: 13px 15px 16px; border: 1px solid var(--line); background-color: var(--code-bg); background-image: radial-gradient(var(--line) .6px, transparent .8px); background-size: 12px 12px}
+.bw-endpoints {display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-bottom: 8px}
+.bw-endpoints > span {display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font: 500 .82rem/1.2 var(--mono); background: var(--code-bg)}
+.bw-endpoints svg {color: var(--accent)}
+.bw-replay {font: 500 .72rem/1.6 var(--sans); color: var(--ink-2); padding: 1px 8px; border: 1px solid var(--line-2); background: var(--surface-2); border-radius: 3px}
+.bw-replay:hover:not(:disabled) {color: var(--ink); border-color: var(--accent)}
+.bw-replay:disabled {opacity: .5; cursor: default}
+.bw-steps {list-style: none; padding: 0 10px; margin: 0 7px; border-inline: 1px dashed var(--line-2)}
+.bw-step {padding: 8px 0 3px; color: var(--accent)}
+.bw-step--response {color: var(--safe)}
+.bw-step-caption {display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 8px; font: 500 .8rem/1.3 var(--mono); text-align: center}
+.bw-step-no {font-size: .69rem; color: var(--ink-3)}
+.bw-wire {position: relative; margin: 8px 0 10px; height: 1px; background: currentColor}
+.bw-wire::after {content: ''; position: absolute; width: 6px; height: 6px; border-top: 1px solid; border-right: 1px solid; right: 0; top: -3px; transform: rotate(45deg)}
+.bw-step--response .bw-wire::after {right: auto; left: 0; transform: rotate(225deg)}
+.bw-signal {position: absolute; top: -3px; width: 12px; height: 7px; border: 1px solid var(--code-bg); background: currentColor; border-radius: 2px; opacity: 0; animation: bw-packet .66s ease-in-out var(--signal-delay) 1}
+.bw-step--response .bw-signal {animation-direction: reverse}
+.bw-signal.is-idle {animation: none}
+@keyframes bw-packet {0% {left: 0;opacity: 0} 10%, 90% {opacity: 1} 100% {left: calc(100% - 12px);opacity: 0}}
+.bw-headers {display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding-bottom: 3px}
+.bw-headers details {min-width: 0; max-width: 100%; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); border-radius: 3px}
+.bw-headers details[open] {flex-basis: 100%; border-color: var(--line-2)}
+.bw-headers summary {list-style: none; cursor: pointer; padding: 2px 6px; font: 400 .73rem/1.5 var(--mono); overflow-wrap: anywhere}
+.bw-headers summary::before {content: '+'; color: var(--accent); margin-right: 5px}
+.bw-headers details[open] summary::before {content: '−'}
+.bw-headers code {display: block; padding: 4px 7px; border-top: 1px solid var(--line); font: 400 .78rem/1.5 var(--mono); overflow-wrap: anywhere}
+.bw-cookie-jar {min-width: 0}
+.bw-cookie-jar table {width: 100%; border-spacing: 0; table-layout: fixed; font: 400 .78rem/1.45 var(--mono); background: var(--code-bg); color: var(--ink-2); border: 1px solid var(--line-2)}
+.bw-cookie-jar caption {text-align: left; font: 500 .86rem/1.4 var(--sans); margin-bottom: 7px; color: var(--ink)}
+.bw-cookie-jar th, .bw-cookie-jar td {padding: 7px 6px; text-align: left; overflow-wrap: anywhere}
+.bw-cookie-jar th {font-weight: 500; background: var(--surface-2); border-bottom: 1px solid var(--line)}
+.bw-cookie-jar th:first-child {width: 35%}
+.bw-cookie-jar td + td, .bw-cookie-jar th + th {border-left: 1px solid var(--line)}
+.bw-window .sr-only {position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+[data-theme='light'] .bw-window {--browser-trim: #c8c5b5; --browser-trim-ink: #262921; box-shadow: 0 4px 13px #34291613}
+[data-theme='light'] .bw-browser-tab {background: #ecebdf}
+[data-theme='light'] .bw-tab-mark {color: #655425}
+[data-theme='light'] .bw-location {background: #e0e0d2; color: #55584b}
+[data-theme='light'] .bw-location b {color: #2b3026}
+[data-theme='light'] .bw-inspector {
+  color-scheme: light;
+  --surface: #edf0e6; --surface-2: #e0e5d8; --surface-3: #d4dbc9; --ink: #252c23; --ink-2: #3e493c; --ink-3: #54604e;
+  --line: #c2c8b7; --line-2: #96a18c; --accent: #785b24; --code-bg: #f8f9f1;
+  --danger: #983f2d; --danger-soft: #f2e2d8; --danger-line: #bc8b79;
+  --safe: #376544; --safe-soft: #dde8d7; --safe-line: #92ab89; --info: #3d6064; --info-soft: #e0ebea; --info-line: #9bb4b3;
+  --code-kw: #825d22; --code-str: #35623c; --code-num: #874329; --code-cmt: #56624f;
+}
+@media (max-width: 820px) {
+  .bw-workspace {grid-template-columns: minmax(0,1fr)}
+  .bw-inspector {border-left: 0; border-top: 1px solid var(--line)}
+}
+@media (max-width: 500px) {
+  .bw-chrome {gap: 8px; padding: 7px 8px; flex-wrap: wrap}
+  .bw-location {flex-basis: 100%}
+  .bw-browser-tab {min-height: 24px; padding-inline: 8px}
+  .bw-inspector .pane__head {gap: 6px}
+  .bw-password-fields {gap: 8px}
+  .bw-hash code {font-size: .72rem}
+  .bw-cookie-jar table {font-size: .72rem}
+}
+@media (prefers-reduced-motion: reduce) {.bw-signal {animation: none}}
+.bw-dom {padding: 13px 16px; border: 1px solid var(--line); background: var(--code-bg); font: 400 .81rem/1.5 var(--mono)}
+.bw-dom-root {color: var(--accent); padding-bottom: 6px}
+.bw-dom-root span, .bw-dom-empty {color: var(--ink-3)}
+.bw-dom-child {position: relative; margin-left: 7px; padding: 9px 0 7px 17px; display: grid; border-left: 1px solid var(--line-2); gap: 4px}
+.bw-dom-child::before {content: ''; width: 12px; position: absolute; left: 0; top: 18px; border-top: 1px solid var(--line-2)}
+.bw-dom-child b {color: var(--safe); font-weight: 500}
+.bw-dom-child--flagged b {color: var(--danger)}
+.bw-dom-child small {color: var(--ink-3); font-family: var(--sans); font-size: .8rem}
+.bw-waterfall {padding: 12px; display: grid; gap: 12px; background: var(--code-bg); border: 1px solid var(--line)}
+.bw-waterfall-row {display: grid; grid-template-columns: 5ch minmax(0,1fr) auto; align-items: center; gap: 10px; font: 400 .82rem/1.4 var(--mono)}
+.bw-waterfall-row small {font-size: .77rem; color: var(--ink-2)}
+.bw-waterfall-track {border-inline: 1px solid var(--line-2); padding: 3px 0; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%)}
+.bw-waterfall-track span {display: block; height: 9px; background: var(--line-2); transform-origin: left center}
+.bw-waterfall-track .is-running {background: var(--accent); animation: bw-waterfall linear}
+.bw-waterfall-row:nth-child(2) .is-running {background: var(--safe)}
+@keyframes bw-waterfall {from {transform: scaleX(0)} to {transform: scaleX(1)}}
+.bw-probe-target {font: 400 .77rem/1.4 var(--mono); margin-top: 3px}
+@media (max-width: 620px) {
+  .bw-workspace--trace-first > .bw-inspector {grid-row: 1; border-top: 0; border-bottom: 1px solid var(--line-2)}
+  .bw-inspector .bw-hash > figcaption {gap: 3px 7px}
+}
+[data-projector='true'] :is(.bw-cookie-jar table, .bw-endpoints > span, .bw-step-caption, .bw-headers summary, .bw-hash code) {font-size: .87rem}

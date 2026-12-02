@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { BrowserWorkbench, DevTools, PacketTimeline, type PacketStep } from '../components/BrowserWorkbench';
 import { StudioShell } from '../components/StudioShell';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
@@ -53,10 +54,33 @@ export function NetworkStudio() {
       );
     } catch {
       setProbeOutput(
-        `BLOCKED BY CHROME CORS (${probeTarget.label}): Open DevTools -> Network tab to see the real OPTIONS preflight and server 200 response that Chrome hid from JS!`,
+        `The browser could not read this response (${probeTarget.label}). Inspect the request and its preflight in DevTools → Network for the cause.`,
       );
     }
   };
+
+  const responseHeaders = [
+    { name: 'Access-Control-Allow-Origin', value: corsResult.responseAcaoHeader },
+    ...(includeCreds ? [{ name: 'Access-Control-Allow-Credentials', value: 'true' }] : []),
+  ];
+  const requestOrigin = { name: 'Origin', value: callerOrigin };
+  const steps: PacketStep[] = [];
+  if (corsResult.preflightTriggered) {
+    steps.push(
+      { direction: 'request', label: 'OPTIONS /api/timetable', headers: [
+        requestOrigin,
+        { name: 'Access-Control-Request-Headers', value: 'X-Campus-Client' },
+      ] },
+      { direction: 'response', label: 'Preflight response', headers: responseHeaders },
+    );
+  }
+  const preflightBlocked = corsResult.preflightTriggered && !corsResult.browserAllowedJsRead;
+  if (!preflightBlocked) {
+    steps.push(
+      { direction: 'request', label: 'GET /api/timetable', headers: [requestOrigin] },
+      { direction: 'response', label: '200 OK', headers: responseHeaders },
+    );
+  }
 
   return (
     <StudioShell
@@ -81,10 +105,10 @@ export function NetworkStudio() {
       currentBoundaryIndex={1}
     >
       {tab === 'cors' && (
-        <div className="studio-split">
+        <BrowserWorkbench traceFirstOnMobile title="Timetable" path="/timetable">
           <section className="pane">
             <div className="pane__head">
-              <span className="pane__title">Cross-Origin Request Builder</span>
+              <span className="pane__title">Build a cross-origin request</span>
               <span className={`pill ${corsResult.browserAllowedJsRead ? 'pill--safe' : 'pill--danger'}`}>
                 {corsResult.browserAllowedJsRead ? 'JS Can Read JSON' : 'Browser Blocks JS Read'}
               </span>
@@ -121,7 +145,7 @@ export function NetworkStudio() {
               </div>
 
               <div className="callout callout--info">
-                <strong>Real Chrome DevTools Probe ({probeTarget.label}):</strong>
+                <strong>Live CORS probe</strong><p className="bw-probe-target">{probeTarget.label}</p>
                 <div className="chip-row" style={{ marginTop: '0.6rem' }}>
                   <button type="button" className="btn btn--sm btn--safe" onClick={() => runLiveCorsProbe('open')}>
                     Hit /api/cors-demo (open)
@@ -142,70 +166,40 @@ export function NetworkStudio() {
             </div>
           </section>
 
-          <section className="pane">
+          <DevTools panel="Network">
             <div className="pane__head">
-              <span className="pane__title">X-Ray: Packet Sequence</span>
+              <span className="pane__title">HTTP exchange</span>
               <span className="pill">
-                {corsResult.preflightTriggered ? 'OPTIONS Preflight + GET' : 'Simple GET'}
+                {corsResult.preflightTriggered ? 'Preflight' : 'Simple GET'}
               </span>
             </div>
             <div className="pane__body">
-              <div className="packet-track">
-                {corsResult.preflightTriggered && (
-                  <div className="packet-hop">
-                    <div className="packet-hop__head">
-                      <span>1. Browser -&gt; Server (Preflight)</span>
-                      <span>OPTIONS /api/timetable</span>
-                    </div>
-                    <div className="packet-hop__code">
-                      {`Origin: ${callerOrigin}\nAccess-Control-Request-Method: GET\nAccess-Control-Request-Headers: X-Campus-Client`}
-                    </div>
-                  </div>
-                )}
-
-                <div className="packet-hop">
-                  <div className="packet-hop__head">
-                    <span>{corsResult.preflightTriggered ? '2' : '1'}. Server Executed &amp; Replied</span>
-                    <span>HTTP 200 OK</span>
-                  </div>
-                  <div className="packet-hop__code">
-                    {`Access-Control-Allow-Origin: ${corsResult.responseAcaoHeader}\n${
-                      !isHardened && includeCreds ? 'Access-Control-Allow-Credentials: true\n' : ''
-                    }Vary: Origin`}
-                  </div>
-                </div>
-
-                <div
-                  className={`packet-hop ${
-                    corsResult.browserAllowedJsRead ? 'packet-hop--safe' : 'packet-hop--danger'
-                  }`}
-                >
-                  <div className="packet-hop__head">
-                    <span>{corsResult.preflightTriggered ? '3' : '2'}. Browser Enforcement</span>
-                    <span>{corsResult.browserAllowedJsRead ? 'ALLOWED' : 'BLOCKED'}</span>
-                  </div>
-                  <div className="packet-hop__code">{corsResult.explanation}</div>
-                </div>
+              <PacketTimeline steps={steps} signal={String(includeCreds)} />
+              <div className={`callout ${corsResult.browserAllowedJsRead ? 'callout--safe' : 'callout--danger'}`}>
+                <strong>{corsResult.browserAllowedJsRead ? 'Read allowed. ' : 'Read blocked. '}</strong>
+                {preflightBlocked
+                  ? 'The server received OPTIONS. Its permission headers failed the browser’s check, so the browser stopped before sending GET.'
+                  : corsResult.browserAllowedJsRead
+                    ? 'The response satisfies the origin and credential checks. Page JavaScript receives the timetable.'
+                    : corsResult.explanation}
               </div>
             </div>
-          </section>
-        </div>
+          </DevTools>
+        </BrowserWorkbench>
       )}
 
       {tab === 'csrf' && (
-        <div className="studio-split">
+        <BrowserWorkbench traceFirstOnMobile title="Account settings" path="/account/email">
           <section className="pane">
             <div className="pane__head">
-              <span className="pane__title">Two-Tab Attack: Mira Visits evil-pizza.site</span>
+              <span className="pane__title">Trace a cross-site form</span>
               <span className={`pill ${isHardened ? 'pill--safe' : 'pill--danger'}`}>
                 {isHardened ? 'SameSite=Lax + CSRF Token' : 'SameSite=None, No Token'}
               </span>
             </div>
             <div className="pane__body">
               <p>
-                Mira is logged into <strong>campushub.edu</strong> in Tab 1. In Tab 2 she clicks a
-                &quot;Free Campus Pizza&quot; link containing a hidden auto-submitting{' '}
-                <code>&lt;form method=&quot;POST&quot; action=&quot;https://campushub.edu/api/email&quot;&gt;</code>.
+                Mira has CampusHub open in one tab. A second site submits a form to CampusHub from another tab. Watch which credentials the browser sends.
               </p>
 
               <button
@@ -226,25 +220,19 @@ export function NetworkStudio() {
             </div>
           </section>
 
-          <section className="pane">
+          <DevTools panel="Network">
             <div className="pane__head">
-              <span className="pane__title">X-Ray: Forged Cross-Site Request</span>
+              <span className="pane__title">Cross-site exchange</span>
               <span className="pill">{isHardened ? 'Cookie withheld' : 'Cookie auto-attached'}</span>
             </div>
             <div className="pane__body">
-              <div className="packet-track">
-                <div className={`packet-hop ${isHardened ? 'packet-hop--safe' : 'packet-hop--danger'}`}>
-                  <div className="packet-hop__head">
-                    <span>POST https://campushub.edu/api/email</span>
-                    <span>Origin: https://evil-pizza.site</span>
-                  </div>
-                  <div className="packet-hop__code">
-                    {isHardened
-                      ? 'Cookie: (withheld by SameSite=Lax)\nX-CSRF-Token: (missing)\nBody: email=attacker@evil.site'
-                      : 'Cookie: campushub_sid=mira_live_session  <-- sent automatically!\nBody: email=attacker@evil.site'}
-                  </div>
-                </div>
-              </div>
+              <PacketTimeline idle={!csrfTriggered} steps={[
+                { direction: 'request', label: 'Cross-site POST', headers: [
+                  { name: 'Origin', value: 'https://evil-pizza.site' },
+                  { name: 'Cookie', value: isHardened ? 'Withheld by SameSite=Lax' : 'CampusHub session attached' },
+                ] },
+                { direction: 'response', label: !csrfTriggered ? 'Awaiting submission' : isHardened ? '403 Forbidden' : '200 OK' },
+              ]} />
 
               <CodeDiffView
                 title="src/middleware/session.ts"
@@ -261,8 +249,8 @@ export function NetworkStudio() {
                 }
               />
             </div>
-          </section>
-        </div>
+          </DevTools>
+        </BrowserWorkbench>
       )}
     </StudioShell>
   );

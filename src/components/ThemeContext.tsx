@@ -55,13 +55,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [projector]);
 
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = () => {
+    setProjector(false);
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
   const toggleProjector = () => {
-    setProjector((prev) => {
-      const next = !prev;
-      if (next) setTheme('light');
-      return next;
-    });
+    setProjector(!projector);
+    setTheme(projector ? 'dark' : 'light');
   };
 
   return (

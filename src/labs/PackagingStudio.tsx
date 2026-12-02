@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { BundleTreemap } from '../components/BundleTreemap';
+import { GitHistory } from '../components/GitHistory';
+import { IdeWorkbench } from '../components/IdeWorkbench';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
 import { computeBundleStats } from '../lib/engines';
@@ -59,256 +62,83 @@ export function PackagingStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={5}
     >
-      {tab === 'bundle' && (
-        <div className="studio-split">
-          <section className="pane">
-            <div className="pane__head">
-              <span className="pane__title">Toggle Build &amp; Env Decisions</span>
-              <span className={`pill ${stats.leakedSecretInDist ? 'pill--danger' : 'pill--safe'}`}>
-                {stats.totalKb} KB · {stats.load3gSec}s on 3G
-              </span>
-            </div>
-            <div className="pane__body">
-              <div className="toggle-grid">
-                <button
-                  type="button"
-                  className={`toggle-pill ${eagerEditor ? 'is-warn' : 'is-on'}`}
-                  onClick={() => setEagerEditor((v) => !v)}
-                >
-                  Eager Rich Editor: {eagerEditor ? 'ON (+348KB)' : 'Lazy (0KB)'}
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-pill ${barrelIcons ? 'is-warn' : 'is-on'}`}
-                  onClick={() => setBarrelIcons((v) => !v)}
-                >
-                  import * as Icons: {barrelIcons ? 'ON (+214KB)' : 'Tree-shaken (6KB)'}
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-pill ${momentLocales ? 'is-warn' : 'is-on'}`}
-                  onClick={() => setMomentLocales((v) => !v)}
-                >
-                  moment + locales: {momentLocales ? 'ON (+286KB)' : 'Native Intl (0KB)'}
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-pill ${exposedViteSecret ? 'is-warn' : 'is-on'}`}
-                  onClick={() => setExposedViteSecret((v) => !v)}
-                >
-                  VITE_DB_SECRET in .env: {exposedViteSecret ? 'LEAKED' : 'Server-only'}
-                </button>
+      <IdeWorkbench tool="Build terminal" command={{ bundle: 'npm run build', git: 'git log --graph', lockfile: installCmd === 'ci' ? 'npm ci' : 'npm install' }[tab] ?? ''}>
+        {tab === 'bundle' && <>
+          <div className="bundle-workspace">
+            <BundleTreemap stats={stats} />
+            <aside className="ide-inspector">
+              <div className="ide-meta">Build configuration</div>
+              <div className="build-switches">
+                {[
+                  { title: 'Rich editor', value: eagerEditor, choices: ['Lazy import', 'Eager import'], toggle: () => setEagerEditor(v => !v) },
+                  { title: 'Icon imports', value: barrelIcons, choices: ['Named imports', 'Whole library'], toggle: () => setBarrelIcons(v => !v) },
+                  { title: 'Date locales', value: momentLocales, choices: ['Native Intl', 'Bundle all locales'], toggle: () => setMomentLocales(v => !v) },
+                  { title: 'VITE_DB_SECRET', value: exposedViteSecret, choices: ['Server only', 'In public bundle'], toggle: () => setExposedViteSecret(v => !v) },
+                ].map(control => <button type="button" key={control.title} aria-pressed={control.value} onClick={control.toggle}>
+                  <span><b>{control.title}</b><small>{control.choices[Number(control.value)]}</small></span>
+                  <i aria-hidden="true" />
+                </button>)}
               </div>
-
-              <div className={`callout ${stats.leakedSecretInDist ? 'callout--danger' : 'callout--safe'}`}>
-                {stats.leakedSecretInDist
-                  ? 'CRITICAL SECRET LEAK: Vite statically replaced import.meta.env.VITE_DB_SECRET with the literal secret string inside public dist/assets/index.js—even though .env is in .gitignore!'
-                  : 'Clean dist/ output: Zero server secrets compiled into public browser assets.'}
-              </div>
-
-              <CodeDiffView
-                title="dist/assets/index-8a92c.js (Served to every browser)"
-                badge={stats.leakedSecretInDist ? 'Secret exposed!' : 'Clean'}
-                lines={
-                  stats.leakedSecretInDist
-                    ? [
-                        { lineNumber: 1, code: 'const t = "postgres://admin:AU_PROD_991@db.campushub.internal/main";', state: 'bug' },
-                        { lineNumber: 2, code: '// ^ Compiled directly from VITE_DB_SECRET during npm run build!' },
-                      ]
-                    : [
-                        { lineNumber: 1, code: 'const apiBase = "/api/timetable"; // Only public config reaches dist/', state: 'fixed' },
-                      ]
-                }
-              />
+              <div className="ide-statline"><span>Estimated 3G load</span><strong>{stats.load3gSec} s</strong></div>
+            </aside>
+          </div>
+          <section className="bundle-source" aria-label="Public bundle source">
+            <div className="bundle-source__bar">
+              <span>dist/assets/index-8a92c.js</span>
+              <strong className={exposedViteSecret ? 'has-match' : ''}>{exposedViteSecret ? '1 exposed secret' : '0 exposed secrets'}</strong>
             </div>
+            <div className="bundle-source__code">
+              <span className="bundle-source__gutter" aria-hidden="true">1</span>
+              <code>const e="/api/timetable",n=Object.freeze(&#123;base:e&#125;);{exposedViteSecret && <>const t=<mark>"postgres://admin:AU_PROD_991@db.campushub.internal/main"</mark>;</>}export&#123;n as config&#125;;</code>
+            </div>
+            <p>{exposedViteSecret ? 'Vite inlines the prefixed value at build time. Every browser receives the literal string, even when Git ignores .env.' : 'Only public configuration reaches the browser. The database credential stays on the server.'}</p>
           </section>
+        </>}
 
-          <section className="pane">
-            <div className="pane__head">
-              <span className="pane__title">X-Ray: Proportional dist/ Bundle Treemap</span>
-              <span className="pill">{stats.totalKb} KB total</span>
-            </div>
-            <div className="pane__body">
-              <div className="treemap">
-                {stats.chunks
-                  .filter((c) => c.kb > 0)
-                  .map((chunk) => {
-                    const basis = Math.max(18, Math.round((chunk.kb / Math.max(1, stats.totalKb)) * 100));
-                    return (
-                      <div
-                        key={chunk.id}
-                        className={`treemap-block treemap-block--${chunk.status}`}
-                        style={{ flex: `${basis} 1 ${Math.max(130, basis * 3)}px` }}
-                      >
-                        <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink)' }}>
-                          {chunk.label}
-                        </div>
-                        <strong className="mono" style={{ fontSize: '1.05rem', color: 'var(--ink)' }}>
-                          {chunk.kb} KB
-                        </strong>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--ink-2)' }}>{chunk.note}</span>
-                      </div>
-                    );
-                  })}
+        {tab === 'lockfile' && (
+          <div className="pr-workspace">
+            <section className="pr-editor">
+              <div className="ide-section-head"><h2>Dependency resolution</h2></div>
+                <CodeDiffView
+                  title={installCmd === 'ci' ? 'package-lock.json (Verified)' : 'AI-suggested package.json diff'}
+                  lines={
+                    installCmd === 'ci'
+                      ? [
+                          { lineNumber: 1, code: '"integrity": "sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgX...",', state: 'fixed' },
+                          { lineNumber: 2, code: '// CI runs: npm ci --ignore-scripts (only approved native scripts run)', state: 'fixed' },
+                        ]
+                      : [
+                          { lineNumber: 1, code: '"dependencies": {' },
+                          { lineNumber: 2, code: '  "lodas-utils": "^1.0.4",  // Typosquat! 14 downloads, runs postinstall', state: 'bug' },
+                          { lineNumber: 3, code: '  "date-parser": "*"        // Unpinned wildcard drifts across laptops', state: 'bug' },
+                          { lineNumber: 4, code: '}' },
+                        ]
+                  }
+                />
+              <div className="pr-thread" aria-live="polite">
+                <span className="ide-meta">Install output</span>
+                <h3>{installCmd === 'ci' ? 'Pinned dependency tree' : 'Unverified dependency'}</h3>
+                <p>{installCmd === 'ci'
+                  ? 'npm ci checks the lockfile against the manifest and verifies downloaded packages against their recorded integrity hashes.'
+                  : 'The AI suggested “lodas-utils” in place of lodash. Its postinstall script can access local credentials during installation.'}</p>
               </div>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {tab === 'lockfile' && (
-        <div className="studio-split">
-          <section className="pane">
-            <div className="pane__head">
-              <span className="pane__title">npm Resolution &amp; Hallucinated Packages</span>
-              <span className={`pill ${installCmd === 'ci' ? 'pill--safe' : 'pill--danger'}`}>
-                {installCmd === 'ci' ? 'npm ci (Pinned Lockfile)' : 'npm install (Floating ^)'}
-              </span>
-            </div>
-            <div className="pane__body">
-              <p>
-                Two teammates run install two weeks apart. With floating caret ranges (<code>^</code>)
-                and no lockfile discipline, Teammate B gets a different minor version—or installs a
-                typosquatted AI-suggested package running a malicious <code>postinstall</code> script.
-              </p>
-
-              <div className="chip-row">
-                <button
-                  type="button"
-                  className={`btn btn--sm ${installCmd === 'install' ? 'btn--danger' : ''}`}
-                  onClick={() => setInstallCmd('install')}
-                >
-                  Unpinned npm install + AI suggestion
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn--sm ${installCmd === 'ci' ? 'btn--safe' : ''}`}
-                  onClick={() => setInstallCmd('ci')}
-                >
-                  Committed lockfile + npm ci + verify registry
-                </button>
+            </section>
+            <aside className="ide-inspector">
+              <div className="ide-meta">Install strategy</div>
+              <h3>Two laptops, two weeks apart</h3>
+              <p>Without a committed lockfile, two teammates can resolve different versions from the same caret range.</p>
+              <div className="pr-actions">
+                <button type="button" className={`ide-action ${installCmd === 'install' ? '' : 'ide-action--secondary'}`}
+                  aria-pressed={installCmd === 'install'} onClick={() => setInstallCmd('install')}>Unpinned npm install + AI suggestion</button>
+                <button type="button" className={`ide-action ${installCmd === 'ci' ? '' : 'ide-action--secondary'}`}
+                  aria-pressed={installCmd === 'ci'} onClick={() => setInstallCmd('ci')}>Committed lockfile + npm ci + verify registry</button>
               </div>
+            </aside>
+          </div>
+        )}
 
-              <div className={`callout ${installCmd === 'ci' ? 'callout--safe' : 'callout--danger'}`}>
-                {installCmd === 'ci'
-                  ? 'Reproducible build: npm ci installs exact SHA-512 integrity hashes from package-lock.json and rejects drift in CI.'
-                  : 'Supply-chain risk: AI hallucinated "lodas-utils" (typosquat of lodash). Its postinstall script reads ~/.ssh and .env during npm install before you even start the app.'}
-              </div>
-            </div>
-          </section>
-
-          <section className="pane">
-            <div className="pane__head">
-              <span className="pane__title">X-Ray: package.json vs. package-lock.json</span>
-              <span className="pill">Supply chain</span>
-            </div>
-            <div className="pane__body">
-              <CodeDiffView
-                title={installCmd === 'ci' ? 'package-lock.json (Verified)' : 'AI-suggested package.json diff'}
-                lines={
-                  installCmd === 'ci'
-                    ? [
-                        { lineNumber: 1, code: '"integrity": "sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgX...",', state: 'fixed' },
-                        { lineNumber: 2, code: '// CI runs: npm ci --ignore-scripts (only approved native scripts run)', state: 'fixed' },
-                      ]
-                    : [
-                        { lineNumber: 1, code: '"dependencies": {' },
-                        { lineNumber: 2, code: '  "lodas-utils": "^1.0.4",  // Typosquat! 14 downloads, runs postinstall', state: 'bug' },
-                        { lineNumber: 3, code: '  "date-parser": "*"        // Unpinned wildcard drifts across laptops', state: 'bug' },
-                        { lineNumber: 4, code: '}' },
-                      ]
-                }
-              />
-            </div>
-          </section>
-        </div>
-      )}
-
-      {tab === 'git' && (
-        <div className="studio-split">
-          <section className="pane">
-            <div className="pane__head">
-              <span className="pane__title">Git History When Vibe-Coding</span>
-              <span className={`pill ${isHardened ? 'pill--safe' : 'pill--danger'}`}>
-                {isHardened ? 'Atomic Branches + Revertable' : 'Monolithic Commit on main'}
-              </span>
-            </div>
-            <div className="pane__body">
-              <p>
-                When an AI agent touches 35 files at once and you commit directly to <code>main</code>,
-                a single auth regression forces you to throw away hours of unrelated UI work—and
-                accidentally committed <code>.env</code> secrets stay in Git history forever even
-                after you delete the file.
-              </p>
-
-              <div className="metric-row">
-                <div className="metric-box">
-                  <div className="metric-box__label">Safe Rollback Command</div>
-                  <div className="metric-box__val mono" style={{ fontSize: '0.9rem' }}>
-                    {isHardened ? 'git revert a91f2c' : 'Impossible cleanly'}
-                  </div>
-                </div>
-                <div className="metric-box">
-                  <div className="metric-box__label">.env in Git History</div>
-                  <div
-                    className={`metric-box__val ${
-                      isHardened ? 'metric-box__val--safe' : 'metric-box__val--danger'
-                    }`}
-                  >
-                    {isHardened ? '0 secrets' : 'EXPOSED FOREVER'}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="pane">
-            <div className="pane__head">
-              <span className="pane__title">X-Ray: Commit Graph</span>
-              <span className="pill">{isHardened ? '3 atomic PR commits' : '1 tangled commit'}</span>
-            </div>
-            <div className="pane__body">
-              <div className="packet-track">
-                {isHardened ? (
-                  <>
-                    <div className="packet-hop packet-hop--safe">
-                      <div className="packet-hop__head">
-                        <span>c1a80b · feat(auth): add HttpOnly session cookies + tests</span>
-                        <span>branch: feat/auth</span>
-                      </div>
-                      <div className="packet-hop__code">3 files changed · CI passed · .env ignored</div>
-                    </div>
-                    <div className="packet-hop packet-hop--safe">
-                      <div className="packet-hop__head">
-                        <span>a91f2c · feat(export): add CSV grade export</span>
-                        <span>branch: feat/export</span>
-                      </div>
-                      <div className="packet-hop__code">2 files changed · Bug found? Run git revert a91f2c in 10s</div>
-                    </div>
-                    <div className="packet-hop packet-hop--safe">
-                      <div className="packet-hop__head">
-                        <span>f44d01 · style(timetable): refine mobile spacing</span>
-                        <span>branch: ui/mobile</span>
-                      </div>
-                      <div className="packet-hop__code">1 file changed · Unaffected when export is reverted</div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="packet-hop packet-hop--danger">
-                    <div className="packet-hop__head">
-                      <span>9e220a · &quot;ai updates final v3&quot; (pushed straight to main)</span>
-                      <span>41 files changed</span>
-                    </div>
-                    <div className="packet-hop__code">
-                      Mixed auth rewrite + broken export + CSS tweaks + .env (contains GEMINI_API_KEY). Deleting .env in a later commit does NOT erase 9e220a—you must rotate the key immediately.
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
+        {tab === 'git' && <GitHistory key={mode} hardened={isHardened} />}
+      </IdeWorkbench>
     </StudioShell>
   );
 }

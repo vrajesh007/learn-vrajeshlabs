@@ -12,6 +12,7 @@ interface StudioShellProps {
   title: string;
   subtitle: string;
   mode?: 'vulnerable' | 'hardened';
+  modeLabels?: Record<'vulnerable' | 'hardened', string>;
   onModeChange?: (mode: 'vulnerable' | 'hardened') => void;
   tabs?: StudioTab[];
   activeTab?: string;
@@ -29,6 +30,7 @@ export function StudioShell({
   title,
   subtitle,
   mode,
+  modeLabels,
   onModeChange,
   tabs,
   activeTab,
@@ -52,15 +54,12 @@ export function StudioShell({
       : null;
 
   return (
-    <div className="container studio-wrap">
+    <div className={`container studio-wrap ${currentBoundaryIndex === undefined ? 'setup-studio' : ''}`}>
       <div className="studio-topbar">
         <div className="studio-topbar__left">
-          <Link to="/" className="studio-back">
-            Back to System Map
-          </Link>
-          <span className="mono" style={{ color: 'var(--accent)', fontSize: '0.8rem' }}>
-            {badge}
-          </span>
+          <div className="studio-crumb">
+            <Link to="/" className="studio-back">System map</Link><span aria-hidden="true">/</span><span>{badge}</span>
+          </div>
           <h1>{title}</h1>
           <p className="studio-topbar__sub">{subtitle}</p>
         </div>
@@ -73,7 +72,7 @@ export function StudioShell({
               aria-pressed={mode === 'vulnerable'}
               onClick={() => onModeChange('vulnerable')}
             >
-              Vibe-Coded (Broken)
+              {modeLabels?.vulnerable ?? 'Vibe-Coded (Broken)'}
             </button>
             <button
               type="button"
@@ -81,7 +80,7 @@ export function StudioShell({
               aria-pressed={mode === 'hardened'}
               onClick={() => onModeChange('hardened')}
             >
-              Hardened (Fixed)
+              {modeLabels?.hardened ?? 'Hardened (Fixed)'}
             </button>
           </div>
         )}

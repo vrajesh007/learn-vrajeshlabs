@@ -1,109 +1,33 @@
-/* Shared Split-Screen Studio Layout */
-.studio-wrap {
-  padding: 1.35rem 0 2.5rem;
+/* The lesson title and scenario selector sit outside the instrument. */
+.studio-wrap {padding:clamp(1.2rem,2.3vw,2.4rem) 0 2.5rem;}
+.studio-topbar {display:flex;align-items:end;justify-content:space-between;gap:1.35rem;margin-bottom:1.25rem;}
+.studio-topbar__left {min-width:0;}
+.studio-crumb {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;color:var(--accent);font: .74rem/1.4 var(--mono);margin-bottom:.85rem;}
+.studio-back {color:var(--ink-2);}
+.studio-back:hover {text-decoration:underline;}
+.studio-topbar h1 {font-size:clamp(2.1rem,3.25vw,3.4rem);line-height:1.05;letter-spacing:-.044em;text-wrap:balance;max-width:31ch;}
+.studio-topbar__sub {font-size:1rem;line-height:1.47;color:var(--ink-2);max-width:78ch;margin-top:.48rem;text-wrap:pretty;}
+.mode-switch {display:inline-flex;flex-shrink:0;align-items:stretch;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);padding:3px;gap:2px;}
+.mode-switch__btn {padding:.45rem .72rem;font-size:.8rem;font-weight:500;color:var(--ink-2);border-radius:3px;}
+.mode-switch__btn.is-vuln {background:var(--danger-soft);color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger-line);}
+.mode-switch__btn.is-safe {background:var(--safe-soft);color:var(--safe);box-shadow:inset 0 0 0 1px var(--safe-line);}
+.sublab-tabs {display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;}
+.sublab-tab {padding:.44rem .8rem;border:1px solid var(--line-2);border-radius:3px;color:var(--ink-2);font-size:.89rem;}
+.sublab-tab:hover {color:var(--ink);background:var(--surface-2);}
+.sublab-tab.is-active {border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}
+.studio-wrap>.sublab-tabs {gap:0;border-bottom:1px solid var(--line-2);}
+.studio-wrap>.sublab-tabs .sublab-tab {border:0;border-radius:0;padding:.65rem 1.15rem .7rem;background:transparent;}
+.studio-wrap>.sublab-tabs .sublab-tab.is-active {box-shadow:inset 0 -2px var(--accent);color:var(--accent);}
+@media(max-width:900px){
+ .studio-topbar {flex-direction:column;align-items:flex-start;gap:.85rem;}
 }
-
-.studio-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 1.15rem;
+@media(max-width:650px){
+ .studio-wrap {padding-top:1rem;}
+ .studio-crumb {font-size:.65rem;gap:.45rem;margin-bottom:.65rem;}
+ .studio-topbar__sub {font-size:.94rem;}
+ .studio-wrap>.sublab-tabs {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
+ .studio-wrap>.sublab-tabs .sublab-tab {padding:.45rem .2rem;font-size:.75rem;line-height:1.24;overflow-wrap:anywhere;}
 }
-
-.studio-topbar__left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.studio-back {
-  font-size: 0.86rem;
-  color: var(--ink-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  width: fit-content;
-}
-
-.studio-back:hover {
-  color: var(--accent);
-}
-
-.studio-topbar h1 {
-  font-size: clamp(1.55rem, 2.7vw, 2.2rem);
-}
-
-.studio-topbar__sub {
-  font-size: 0.95rem;
-  color: var(--ink-2);
-  max-width: 68ch;
-}
-
-/* Vibe-Coded vs Hardened Toggle */
-.mode-switch {
-  display: inline-flex;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  padding: 3px;
-  gap: 3px;
-}
-
-.mode-switch__btn {
-  padding: 0.45rem 0.85rem;
-  border-radius: 3px;
-  font-size: 0.86rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  transition: background-color 140ms, color 140ms;
-}
-
-.mode-switch__btn.is-vuln {
-  background: var(--danger-soft);
-  color: var(--danger);
-  box-shadow: inset 0 0 0 1px var(--danger-line);
-}
-
-.mode-switch__btn.is-safe {
-  background: var(--safe-soft);
-  color: var(--safe);
-  box-shadow: inset 0 0 0 1px var(--safe-line);
-}
-
-/* Sub-lab Tabs */
-.sublab-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.15rem;
-}
-
-.sublab-tab {
-  padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-size: 0.9rem;
-  transition: border-color 140ms, color 140ms, background-color 140ms;
-}
-
-.sublab-tab:hover {
-  border-color: var(--line-2);
-  color: var(--ink);
-}
-
-.sublab-tab.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--ink);
-  font-weight: 500;
-}
-
 /* Split Stage */
 .studio-split {
   display: grid;
@@ -581,3 +505,8 @@
 .bar-fill--safe {
   background: var(--safe);
 }
+
+/* End-of-lab notes */
+.takeaway-strip {border:0;border-block:1px solid var(--line-2);border-radius:0;background:none;margin-top:2rem;}
+.takeaway-cell {min-width:0;overflow-wrap:anywhere;}
+.takeaway-cell__title {font-size:1.15rem;font-family:var(--serif);font-weight:400;}

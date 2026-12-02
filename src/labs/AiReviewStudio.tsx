@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { IdeWorkbench } from '../components/IdeWorkbench';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
 import { PR_AUDITS } from '../data/prAudits';
@@ -48,72 +49,16 @@ export function AiReviewStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={3}
     >
-      <div className="studio-split">
-        <section className="pane">
-          <div className="pane__head">
-            <span className="pane__title">{pr.prNumber}: {pr.title}</span>
-            <span className={`pill ${isPatched ? 'pill--safe' : 'pill--danger'}`}>
-              {isPatched ? 'Patched & Verified' : 'Flaws Unpatched'}
-            </span>
-          </div>
-          <div className="pane__body">
-            <div className="callout callout--info">
-              <strong>Prompt the student gave AI:</strong> {pr.aiPromptUsed}
+      <IdeWorkbench tool="Pull request review" command={`campushub / ${pr.prNumber}`}>
+        <div className="pr-workspace">
+          <section className="pr-editor">
+            <div className="ide-section-head">
+              <h2>{pr.title}</h2>
+              <span className={`review-state ${isPatched ? 'is-patched' : ''}`}>{isPatched ? 'Patched' : 'Changes requested'}</span>
             </div>
-
-            <p>
-              <strong>Production symptom:</strong> {pr.symptom}
-            </p>
-
-            <div className="chip-row">
-              <button
-                type="button"
-                className={`btn ${isPatched ? 'btn--safe' : 'btn--danger'}`}
-                onClick={() => setExploitRan(true)}
-              >
-                {pr.exploitLabel}
-              </button>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => togglePatch(!isPatched)}
-              >
-                {isPatched ? 'Revert to AI Original' : 'Apply Engineering Patch'}
-              </button>
-            </div>
-
-            {exploitRan && (
-              <div className={`callout ${isPatched ? 'callout--safe' : 'callout--danger'}`}>
-                <strong>{isPatched ? 'Exploit Blocked:' : 'Exploit Succeeded:'}</strong>{' '}
-                {isPatched ? pr.fixedOutcome : pr.vulnerableOutcome}
-              </div>
-            )}
-
-            {activeAnnotation && (
-              <div className="callout">
-                <div className="mono" style={{ color: 'var(--accent)', fontSize: '0.78rem' }}>
-                  Line {activeAnnotation.lineNumber} review note
-                </div>
-                <strong style={{ display: 'block', margin: '0.2rem 0' }}>
-                  {activeAnnotation.bugTitle}
-                </strong>
-                <p style={{ fontSize: '0.9rem', color: 'var(--ink-2)' }}>
-                  {activeAnnotation.bugExplanation}
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="pane">
-          <div className="pane__head">
-            <span className="pane__title">X-Ray: Interactive PR Diff (Click Highlighted Lines)</span>
-            <span className="pill">{pr.filePath}</span>
-          </div>
-          <div className="pane__body">
             <CodeDiffView
               title={pr.filePath}
-              badge={isPatched ? 'Hardened Diff' : 'Click any red line to inspect'}
+              badge={isPatched ? 'Patched lines' : 'Select a highlighted line'}
               lines={pr.lines.map((line) => ({
                 lineNumber: line.lineNumber,
                 code: isPatched && line.fixedCode ? line.fixedCode : line.code,
@@ -121,9 +66,31 @@ export function AiReviewStudio() {
                 onClick: line.isBuggy ? () => setInspectedLine(line.lineNumber) : undefined,
               }))}
             />
-          </div>
-        </section>
-      </div>
+
+            {activeAnnotation && <div className="pr-thread" aria-live="polite">
+              <span className="ide-meta">Review note · Line {activeAnnotation.lineNumber}</span>
+              <h3>{activeAnnotation.bugTitle}</h3>
+              <p>{activeAnnotation.bugExplanation}</p>
+            </div>}
+          </section>
+          <aside className="ide-inspector pr-inspector">
+            <div className="ide-meta">Student prompt</div>
+            <blockquote>{pr.aiPromptUsed}</blockquote>
+            <div className="ide-meta">Production symptom</div>
+            <p>{pr.symptom}</p>
+            <div className="pr-actions">
+              <button type="button" className="ide-action ide-action--secondary" onClick={() => setExploitRan(true)}>{pr.exploitLabel}</button>
+              <button type="button" className="ide-action" onClick={() => togglePatch(!isPatched)}>
+                {isPatched ? 'Revert to AI Original' : 'Apply Engineering Patch'}
+              </button>
+            </div>
+            {exploitRan && <div className="pr-outcome" role="status">
+              <b>{isPatched ? 'Exploit blocked' : 'Exploit succeeded'}</b>
+              <p>{isPatched ? pr.fixedOutcome : pr.vulnerableOutcome}</p>
+            </div>}
+          </aside>
+        </div>
+      </IdeWorkbench>
     </StudioShell>
   );
 }

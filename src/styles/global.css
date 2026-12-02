@@ -20,8 +20,7 @@ body {
   color: var(--ink-2);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+
 }
 
 h1,
@@ -320,323 +319,6 @@ button {
   font-size: 0.84rem;
 }
 
-/* Home Hero & System Map */
-.home-hero {
-  padding: clamp(2rem, 4vw, 3.25rem) 0 1.75rem;
-}
-
-.home-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
-  gap: 2rem;
-  align-items: end;
-}
-
-@media (max-width: 900px) {
-  .home-hero__grid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-}
-
-.home-hero h1 {
-  font-size: clamp(2.1rem, 4.1vw, 3.35rem);
-  max-width: 22ch;
-  margin-bottom: 0.9rem;
-}
-
-.home-hero__lead {
-  max-width: 62ch;
-  color: var(--ink-2);
-  font-size: 1.04rem;
-}
-
-.track1-banner {
-  border: 1px solid var(--accent-line);
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  padding: 1.25rem 1.35rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.track1-banner__label {
-  font-size: 0.84rem;
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.track1-banner h2 {
-  font-size: 1.38rem;
-}
-
-.track1-banner p {
-  font-size: 0.92rem;
-  color: var(--ink-2);
-}
-
-.track1-banner__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.25rem;
-}
-
-/* Interactive System Map */
-.map-section {
-  padding: 1rem 0 2.5rem;
-}
-
-.map-section__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.map-section__head h2 {
-  font-size: 1.65rem;
-}
-
-.map-section__hint {
-  font-size: 0.9rem;
-  color: var(--ink-3);
-}
-
-.sysmap-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
-}
-
-@media (max-width: 1020px) {
-  .sysmap-shell {
-    grid-template-columns: 1fr;
-  }
-}
-
-.sysmap-canvas-wrap {
-  padding: 1.25rem;
-  border-right: 1px solid var(--line);
-  background:
-    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
-  background-size: 24px 24px;
-}
-
-@media (max-width: 1020px) {
-  .sysmap-canvas-wrap {
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-  }
-}
-
-.sysmap-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.sysmap-edge {
-  stroke: var(--line-2);
-  stroke-width: 1.8;
-  fill: none;
-  transition: stroke 160ms;
-}
-
-.sysmap-edge--active {
-  stroke: var(--accent);
-  stroke-width: 2.4;
-}
-
-.sysmap-edge--dashed {
-  stroke-dasharray: 5 5;
-}
-
-.sysmap-node {
-  cursor: pointer;
-}
-
-.sysmap-node__box {
-  fill: var(--surface);
-  stroke: var(--line-2);
-  stroke-width: 1.4;
-  transition: fill 150ms, stroke 150ms;
-}
-
-.sysmap-node:hover .sysmap-node__box,
-.sysmap-node:focus-visible .sysmap-node__box,
-.sysmap-node.is-selected .sysmap-node__box {
-  fill: var(--surface-2);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-
-.sysmap-node__num {
-  fill: var(--accent);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.sysmap-node__title {
-  fill: var(--ink);
-  font-family: var(--sans);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.sysmap-node__sub {
-  fill: var(--ink-3);
-  font-family: var(--sans);
-  font-size: 11px;
-}
-
-.sysmap-inspector {
-  padding: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
-  background: var(--surface);
-}
-
-.sysmap-inspector__badge {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--accent);
-}
-
-.sysmap-inspector h3 {
-  font-size: 1.48rem;
-  margin: 0.35rem 0 0.5rem;
-}
-
-.sysmap-inspector__sub {
-  font-size: 0.94rem;
-  color: var(--ink-2);
-  margin-bottom: 1rem;
-}
-
-.failure-list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.failure-list li {
-  position: relative;
-  padding: 0.55rem 0.75rem 0.55rem 1.4rem;
-  background: var(--danger-soft);
-  border: 1px solid var(--danger-line);
-  border-radius: var(--radius-sm);
-  font-size: 0.88rem;
-  color: var(--ink);
-}
-
-.failure-list li::before {
-  content: '';
-  position: absolute;
-  left: 0.58rem;
-  top: 0.95rem;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--danger);
-}
-
-/* Mobile fallback list for System Map */
-.sysmap-mobile-list {
-  display: none;
-  gap: 0.65rem;
-  flex-direction: column;
-}
-
-@media (max-width: 640px) {
-  .sysmap-svg {
-    display: none;
-  }
-  .sysmap-mobile-list {
-    display: flex;
-  }
-}
-
-.sysmap-mobile-btn {
-  text-align: left;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.sysmap-mobile-btn.is-selected {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-/* Directory strip below map */
-.boundary-index {
-  margin-top: 2rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.9rem;
-}
-
-.boundary-row {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 1.05rem 1.15rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  transition: border-color 140ms, background-color 140ms;
-}
-
-.boundary-row:hover {
-  border-color: var(--accent-line);
-  background: var(--surface-2);
-}
-
-.boundary-row__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.boundary-row__num {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  color: var(--accent);
-}
-
-.boundary-row__tag {
-  font-size: 0.78rem;
-  color: var(--ink-3);
-}
-
-.boundary-row h3 {
-  font-size: 1.18rem;
-}
-
-.boundary-row p {
-  font-size: 0.89rem;
-  color: var(--ink-2);
-}
-
 /* Faculty & Checklist editorial pages */
 .page-header {
   padding: 2.25rem 0 1.5rem;
@@ -722,4 +404,35 @@ button {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Site furniture */
+:root { --max-w: 1360px; --header-h: 4.35rem; }
+.container { width: min(var(--max-w), calc(100% - clamp(2rem, 8vw, 8rem))); }
+.site-header { background: var(--bg); }
+.brand { align-items: center; gap: .65rem; }
+.studio-mark { width: 1.85rem; color: var(--accent); }
+.brand__name { font-size: 1.53rem; letter-spacing: -.045em; line-height: 1; }
+.brand__sub { line-height: 1.2; font-size: .78rem; }
+.header-nav { align-self: stretch; gap: 1.4rem; }
+.header-nav a { align-content: center; border-radius: 0; padding: .5rem 0; font-size: .89rem; }
+.header-nav a[aria-current='page'] { box-shadow: inset 0 -1px var(--accent); background: transparent; }
+.header-nav a:hover { background: transparent; color: var(--accent); }
+.ctrl-btn { height: 2.1rem; border-radius: 4px; background: transparent; }
+.ctrl-btn--theme { width: 2.1rem; justify-content: center; padding: 0; }
+.portfolio-link { font-size: .8rem; }
+@media(max-width:1100px){ .brand__sub, .portfolio-link { display:none; } }
+@media(max-width:820px){
+  .header-nav { gap: 0; }
+  .header-nav a { padding:.6rem; }
+}
+@media(max-width:650px){
+  :root { --header-h: 3.8rem; }
+  .site-header__inner { gap:.5rem; }
+  .header-controls { gap:.3rem; }
+  .brand {gap:.38rem;}
+  .brand__name {font-size:1.26rem;}
+  .studio-mark {width:1.35rem;}
+  .ctrl-btn,.mobile-menu-btn {font-size:.77rem; height:2rem; padding:.28rem .45rem;}
+  .ctrl-btn--theme {width:1.85rem;}
 }
