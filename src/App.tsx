@@ -4,6 +4,7 @@ import { ThemeProvider } from './components/ThemeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
+import { PrimerPage } from './pages/PrimerPage';
 import { FacultyPage } from './pages/FacultyPage';
 import { ChecklistsPage } from './pages/ChecklistsPage';
 import { AiSetupStudio } from './labs/AiSetupStudio';
@@ -35,6 +36,7 @@ export function App() {
         <main id="main">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/primer" element={<PrimerPage />} />
             <Route path="/ai-setup" element={<AiSetupStudio />} />
             <Route path="/boundary/browser" element={<BrowserStudio />} />
             <Route path="/boundary/network" element={<NetworkStudio />} />

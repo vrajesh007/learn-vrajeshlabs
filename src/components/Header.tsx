@@ -8,6 +8,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navItems = [
+    { to: '/primer', label: 'Day 0 Primer' },
     { to: '/', label: 'System Map' },
     { to: '/ai-setup', label: 'AI Setup' },
     { to: '/faculty', label: 'For Faculty' },

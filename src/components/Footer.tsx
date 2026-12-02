@@ -11,6 +11,7 @@ export function Footer() {
           <span>— Interactive CS Systems Curriculum</span>
         </div>
         <div className="site-footer__links">
+          <Link to="/primer">Day 0 Primer</Link>
           <Link to="/">System Map</Link>
           <Link to="/ai-setup">AI Setup</Link>
           <Link to="/faculty">For Faculty</Link>

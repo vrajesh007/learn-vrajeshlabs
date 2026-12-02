@@ -9,7 +9,14 @@ export function HomePage() {
         <div className="intro-title">
           <p className="course-label"><span aria-hidden="true" /> Undergraduate computer science</p>
           <h1>Inside an AI-built app.</h1>
-          <p className="intro-deck">Trace a request through CampusHub. Inspect where AI-generated code fails, then change the implementation and watch the system respond.</p>
+          <p className="intro-deck">
+            Trace a request through CampusHub. Inspect where AI-generated code fails, then change
+            the implementation and watch the system respond. New to web dev or AI?{' '}
+            <Link to="/primer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>
+              Start with the 3-minute Day 0 Primer
+            </Link>
+            .
+          </p>
         </div>
         <div className="setup-entry">
           <span className="track-label">Track 01 <i>/</i> Getting started</span>
