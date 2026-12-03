@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { StudioFilm } from '../components/StudioFilm';
 import { BundleTreemap } from '../components/BundleTreemap';
 import { GitHistory } from '../components/GitHistory';
 import { IdeWorkbench } from '../components/IdeWorkbench';
@@ -62,6 +63,7 @@ export function PackagingStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={5}
     >
+      <StudioFilm title="Inside the dist/ Suitcase & The Typosquat Trap" mediaPath="/media/packaging/bundle-and-git" duration="2:15" />
       <IdeWorkbench tool="Build terminal" command={{ bundle: 'npm run build', git: 'git log --graph', lockfile: installCmd === 'ci' ? 'npm ci' : 'npm install' }[tab] ?? ''}>
         {tab === 'bundle' && <>
           <div className="bundle-workspace">

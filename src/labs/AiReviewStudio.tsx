@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { StudioFilm } from '../components/StudioFilm';
 import { IdeWorkbench } from '../components/IdeWorkbench';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
@@ -49,6 +50,7 @@ export function AiReviewStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={3}
     >
+      <StudioFilm title="Four Clean-Looking AI Diffs That Break Prod" mediaPath="/media/ai-review/pr-audit-traps" duration="2:15" />
       <IdeWorkbench tool="Pull request review" command={`campushub / ${pr.prNumber}`}>
         <div className="pr-workspace">
           <section className="pr-editor">

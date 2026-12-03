@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { StudioFilm } from '../components/StudioFilm';
 import { TelemetryConsole } from '../components/TelemetryConsole';
 import { IncidentTrace } from '../components/IncidentTrace';
 import { BOUNDARIES } from '../data/curriculum';
@@ -43,6 +44,7 @@ export function DeploymentStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={6}
     >
+      <StudioFilm title="Friday 4:45 PM: When Rollback Makes It Worse" mediaPath="/media/deployment/friday-rollback" duration="2:15" />
       <TelemetryConsole title={warroom ? 'Incident telemetry' : 'Readiness monitor'} service="campushub-api">
         {warroom ? <>
           <div className="tele-layout">

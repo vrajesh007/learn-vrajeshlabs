@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { StudioFilm } from '../components/StudioFilm';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { TelemetryConsole, TelemetryStat } from '../components/TelemetryConsole';
 import { DatabaseTrace, LatencyCurve } from '../components/DatabaseTrace';
@@ -38,6 +39,7 @@ export function DataPerfStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={4}
     >
+      <StudioFilm title="Why 4ms on Your Laptop Becomes 4s in Prod" mediaPath="/media/data/indexes-and-nplus1" duration="2:15" />
       <TelemetryConsole title="Query profiler" service="campushub-db">
         <div className="tele-layout">
           <div className="tele-plot">

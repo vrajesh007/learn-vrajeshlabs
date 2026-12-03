@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BrowserWorkbench, DevTools } from '../components/BrowserWorkbench';
 import { StudioShell } from '../components/StudioShell';
+import { StudioFilm } from '../components/StudioFilm';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
 import { parseHtmlForXssSandbox } from '../lib/engines';
@@ -99,6 +100,7 @@ export function BrowserStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={0}
     >
+      <StudioFilm title="Why Your Browser Is Enemy Territory" mediaPath="/media/browser/untrusted-client" duration="2:15" />
       {tab === 'xss' && (
         <BrowserWorkbench title="Course discussion" path="/courses/cs204/discussion">
           <section className="pane">

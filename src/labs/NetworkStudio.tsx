@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BrowserWorkbench, DevTools, PacketTimeline, type PacketStep } from '../components/BrowserWorkbench';
 import { StudioShell } from '../components/StudioShell';
+import { StudioFilm } from '../components/StudioFilm';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
 import { evaluateCorsFlow, resolveCorsProbeTarget } from '../lib/engines';
@@ -104,6 +105,7 @@ export function NetworkStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={1}
     >
+      <StudioFilm title="The Free Pizza Tab: CORS & CSRF" mediaPath="/media/network/cors-and-csrf" duration="2:15" />
       {tab === 'cors' && (
         <BrowserWorkbench traceFirstOnMobile title="Timetable" path="/timetable">
           <section className="pane">
