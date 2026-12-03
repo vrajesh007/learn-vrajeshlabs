@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StudioFilm } from '../components/StudioFilm';
 import { StudioShell } from '../components/StudioShell';
 import { HarnessTrace } from '../components/HarnessTrace';
 import { ModelRouter } from '../components/ModelRouter';
@@ -34,6 +35,7 @@ export function AiSetupStudio() {
       vivaQuestion={TRACK_ONE_META.vivaQuestion}
       vivaAnswer={TRACK_ONE_META.vivaAnswer}
     >
+      <StudioFilm title="How One VITE_ Key Cost $400 Overnight" duration="2:15" mediaPath="/media/ai-setup/harness-and-keys" />
       {tab === 'harness' && <HarnessTrace key={mode} hardened={hardened} />}
       {tab === 'models' && <ModelRouter selected={task} onSelect={setTask} />}
       {tab === 'apikeys' && <EssayHelper hardened={hardened} usage={accounts[mode]}

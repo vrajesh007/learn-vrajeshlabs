@@ -30,7 +30,7 @@ export function PrimerTrace() {
     setIndex(next);
   }
 
-  return <section className="atlas primer-trace" aria-labelledby="trace-heading">
+  return <section className="atlas primer-trace" id="first-click" aria-labelledby="trace-heading">
     <header className="atlas-head"><div className="trace-title"><h2 id="trace-heading">Trace one click</h2><code>campushub.edu/grades</code></div>
       <div className="trace-controls"><button type="button" onClick={() => { if (!playing) setIndex(0); setPlaying(!playing); }}>{playing ? 'Pause replay' : 'Replay'}</button>
       <div><button type="button" disabled={index === 0} onClick={() => seek(index - 1)}>Previous step</button>

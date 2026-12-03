@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserWorkbench, DevTools, HashFingerprint, PacketTimeline } from '../components/BrowserWorkbench';
+import { StudioFilm } from '../components/StudioFilm';
 import { StudioShell } from '../components/StudioShell';
 import { CodeDiffView } from '../components/CodeDiffView';
 import { BOUNDARIES } from '../data/curriculum';
@@ -125,6 +126,7 @@ export function IdentityStudio() {
       vivaAnswer={meta.vivaAnswer}
       currentBoundaryIndex={2}
     >
+      <StudioFilm title="The GPU Race &amp; The Ghost Laptop" duration="2:15" mediaPath="/media/identity/auth-boundaries" />
       {tab === 'passwords' && (
         <BrowserWorkbench traceFirstOnMobile title="Student accounts" path="/account/passwords">
           <section className="pane">

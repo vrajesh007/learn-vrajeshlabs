@@ -510,3 +510,13 @@
 .takeaway-strip {border:0;border-block:1px solid var(--line-2);border-radius:0;background:none;margin-top:2rem;}
 .takeaway-cell {min-width:0;overflow-wrap:anywhere;}
 .takeaway-cell__title {font-size:1.15rem;font-family:var(--serif);font-weight:400;}
+
+.studio-film { margin: 0 0 1rem; border-block: 1px solid var(--line-2); }
+.studio-film summary { padding: .6rem .15rem; color: var(--ink); cursor: pointer; }
+.studio-film summary::marker { color: var(--accent); }
+.studio-film summary span { font: 500 1.35rem/1.25 var(--serif); }
+.studio-film small { display: inline-block; margin-left: .8rem; font: .76rem var(--mono); color: var(--ink-2); }
+.studio-film video { display: block; width: 100%; height: auto; max-height: 70vh; margin-bottom: .8rem; background: #0b0a08; border-radius: 4px; }
+@media (max-width: 520px) {
+  .studio-film small { display: block; margin: .25rem 0 0 1rem; }
+}

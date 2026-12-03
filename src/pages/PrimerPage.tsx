@@ -13,6 +13,18 @@ export function PrimerPage() {
       <h1>How a web app works.</h1>
       <p className="intro-deck">Mira opens her grades in CampusHub. Follow that one click to see what runs on her laptop, what crosses the network, and where the server checks her permissions.</p>
     </header>
+    <figure className="primer-film">
+      <figcaption>
+        <h2 id="primer-film-title">The 60-Second Lie of localhost</h2>
+        <span>Class opening · 2:15</span>
+      </figcaption>
+      <video controls playsInline preload="none" width="1920" height="1080"
+        aria-labelledby="primer-film-title" poster="/media/primer/localhost-poster.png">
+        <source src="/media/primer/localhost.mp4" type="video/mp4" />
+        <a href="/media/primer/localhost.mp4">Open the MP4</a>
+      </video>
+      <a className="primer-film-next" href="#first-click">Trace Mira’s first click ↓</a>
+    </figure>
     <PrimerTrace />
     <section className="primer-models" aria-labelledby="models-heading">
       <header className="primer-section-head"><h2 id="models-heading">Five mental models</h2></header>
