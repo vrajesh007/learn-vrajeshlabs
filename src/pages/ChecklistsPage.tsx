@@ -1,182 +1,142 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { IdeWorkbench } from '../components/IdeWorkbench';
 import { COPYABLE_AGENTS_RULES, PRESHIP_CHECKLIST } from '../data/checklists';
+import '../styles/checklists.css';
+
+const storageKey = 'learn_preship_checks';
+const categories = [...new Set(PRESHIP_CHECKLIST.map(item => item.category))];
+const ruleLines = COPYABLE_AGENTS_RULES.split('\n');
+
+function readChecks(): Record<string, boolean> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+    return Object.fromEntries(PRESHIP_CHECKLIST.map(({ id }) => [id, saved?.[id] === true]));
+  } catch {
+    return {};
+  }
+}
+
+function CopyButton({ text, label, primary = false }: { text: string; label: string; primary?: boolean }) {
+  const [feedback, setFeedback] = useState<{ message: string } | null>(null);
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setFeedback({ message: 'Copied' });
+    } catch {
+      setFeedback({ message: 'Copy failed' });
+    }
+  }
+
+  return <button type="button" className={primary ? 'ide-action' : 'ledger-copy'} onClick={copy}>
+    <span aria-live="polite">{feedback?.message ?? label}</span>
+  </button>;
+}
+
+function downloadRules() {
+  const url = URL.createObjectURL(new Blob([COPYABLE_AGENTS_RULES], { type: 'text/markdown;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'AGENTS.md';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function RulesPanel() {
+  return <aside className="check-rules" id="agent-rules" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">Drop-in agent rules</h2>
+    <IdeWorkbench tool="AGENTS.md · repo root" command="cat AGENTS.md">
+      <div className="rules-source" role="region" aria-label="AGENTS.md source">
+        {ruleLines.map((line, index) => <div className="rules-line" key={index}>
+          <span aria-hidden="true">{index + 1}</span>
+          <code>{line.startsWith('#') || /^\d+\./.test(line)
+            ? <strong>{line}</strong>
+            : line.startsWith('   - ') ? <><b>{'   - '}</b>{line.slice(5)}</> : line}</code>
+        </div>)}
+      </div>
+      <div className="rules-export">
+        <p>Place this file in your project root to give your coding agent the same verification rules.</p>
+        <div><CopyButton primary text={COPYABLE_AGENTS_RULES} label="Copy AGENTS.md" />
+          <button type="button" className="rules-download" onClick={downloadRules}>Download AGENTS.md</button></div>
+      </div>
+    </IdeWorkbench>
+  </aside>;
+}
 
 export function ChecklistsPage() {
-  const [checked, setChecked] = useState<Record<string, boolean>>(() => {
-    try {
-      const raw = localStorage.getItem('learn_preship_checks');
-      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
-    } catch {
-      return {};
-    }
-  });
-  const [filter, setFilter] = useState<string>('All');
-  const [copied, setCopied] = useState(false);
-
+  const [checked, setChecked] = useState(readChecks);
+  const [filter, setFilter] = useState('All');
   useEffect(() => {
     try {
-      localStorage.setItem('learn_preship_checks', JSON.stringify(checked));
+      localStorage.setItem(storageKey, JSON.stringify(checked));
     } catch {
-      // ignore storage errors
+      // The ledger still works in memory when browser storage is unavailable.
     }
   }, [checked]);
 
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(PRESHIP_CHECKLIST.map((item) => item.category)))],
-    [],
-  );
+  const total = PRESHIP_CHECKLIST.length;
+  const verified = PRESHIP_CHECKLIST.filter(item => checked[item.id]).length;
+  const ready = verified === total;
+  const groups = categories.map(category => {
+    const items = PRESHIP_CHECKLIST.filter(item => item.category === category);
+    return { category, items, count: items.filter(item => checked[item.id]).length };
+  });
+  const filters = [{ name: 'All', progress: verified + '/' + total },
+    ...groups.map(({ category, count, items }) => ({ name: category, progress: count + '/' + items.length }))];
 
-  const visibleItems =
-    filter === 'All'
-      ? PRESHIP_CHECKLIST
-      : PRESHIP_CHECKLIST.filter((item) => item.category === filter);
+  return <div className="container preship">
+    <header className="preship-intro">
+      <p className="course-label"><span aria-hidden="true" />Pre-Ship Survival Kit</p>
+      <h1>Verify before you ship.</h1>
+      <p className="intro-deck">Run each check against your project before you push or deploy. This browser saves your progress.</p>
+    </header>
 
-  const completedCount = PRESHIP_CHECKLIST.filter((i) => checked[i.id]).length;
-
-  const copyRules = async () => {
-    try {
-      await navigator.clipboard.writeText(COPYABLE_AGENTS_RULES);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <div className="container">
-      <header className="page-header">
-        <span className="mono" style={{ color: 'var(--accent)', fontSize: '0.82rem' }}>
-          Pre-Ship Survival Kit
-        </span>
-        <h1>Verify Before You Push or Deploy</h1>
-        <p>
-          Run through these {PRESHIP_CHECKLIST.length} checks before shipping any AI-assisted
-          project. Progress is stored locally in your browser.
-        </p>
-      </header>
-
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '0.8rem',
-          marginBottom: '1.1rem',
-        }}
-      >
-        <div className="sublab-tabs" style={{ marginBottom: 0 }}>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`sublab-tab ${filter === cat ? 'is-active' : ''}`}
-              onClick={() => setFilter(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <span className="pill pill--accent">
-            {completedCount} / {PRESHIP_CHECKLIST.length} verified
-          </span>
-          <button
-            type="button"
-            className="btn btn--sm"
-            onClick={() => setChecked({})}
-          >
-            Reset
-          </button>
-        </div>
+    <section className="release-strip" aria-label="Release readiness">
+      <div className="release-count"><strong>{verified} <small>/ {total}</small></strong> checks verified</div>
+      <div className="release-meter" role="progressbar" aria-label="Checks verified" aria-valuemin={0} aria-valuemax={total} aria-valuenow={verified}>
+        {PRESHIP_CHECKLIST.map(item => <i key={item.id} data-done={!!checked[item.id]} />)}
       </div>
+      <span role="status" className="release-state" data-ready={ready}>{ready ? 'Ready to ship' : 'Release blocked'}</span>
+      <button type="button" className="release-reset" disabled={!verified} onClick={() => setChecked({})}>Reset</button>
+    </section>
 
-      <div className="studio-split">
-        <section className="pane">
-          <div className="pane__head">
-            <span className="pane__title">Interactive Pre-Ship Audit ({visibleItems.length} checks)</span>
-            <span className="pill">Saved locally</span>
-          </div>
-          <div className="pane__body" style={{ gap: '0.65rem' }}>
-            {visibleItems.map((item) => {
-              const isDone = Boolean(checked[item.id]);
-              return (
-                <label
-                  key={item.id}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '22px minmax(0, 1fr)',
-                    gap: '0.7rem',
-                    padding: '0.75rem 0.85rem',
-                    borderRadius: '6px',
-                    border: `1px solid ${isDone ? 'var(--safe-line)' : 'var(--line)'}`,
-                    background: isDone ? 'var(--safe-soft)' : 'var(--code-bg)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={isDone}
-                    onChange={() =>
-                      setChecked((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                    }
-                    style={{ marginTop: '0.25rem' }}
-                  />
-                  <div>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 1fr) auto',
-                        alignItems: 'baseline',
-                        gap: '0.65rem',
-                      }}
-                    >
-                      <span style={{ color: 'var(--ink)', fontWeight: 500, fontSize: '0.94rem' }}>
-                        {item.text}
-                      </span>
-                      <Link
-                        to={item.boundarySlug === 'ai-setup' ? '/ai-setup' : `/boundary/${item.boundarySlug}`}
-                        className="mono"
-                        style={{ color: 'var(--accent)', fontSize: '0.74rem', whiteSpace: 'nowrap' }}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Open lab
-                      </Link>
-                    </div>
-                    <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-3)', marginTop: '0.25rem' }}>
-                      Check: {item.commandOrCheck}
-                    </div>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="pane">
-          <div className="pane__head">
-            <span className="pane__title">Drop-In AI Agent Rules (AGENTS.md)</span>
-            <button type="button" className="btn btn--sm btn--primary" onClick={copyRules}>
-              {copied ? 'Copied!' : 'Copy Rules'}
-            </button>
-          </div>
-          <div className="pane__body">
-            <p style={{ fontSize: '0.92rem' }}>
-              Paste this file into the root of any student project so coding agents verify security,
-              performance, and packaging boundaries before claiming a task is finished.
-            </p>
-            <pre
-              className="code-panel mono"
-              style={{ padding: '0.9rem', whiteSpace: 'pre-wrap', fontSize: '0.8rem' }}
-            >
-              {COPYABLE_AGENTS_RULES}
-            </pre>
-          </div>
-        </section>
-      </div>
+    <div className="check-workspace">
+      <section className="flight-ledger" aria-labelledby="ledger-heading">
+        <header className="ledger-head"><h2 id="ledger-heading">Pre-ship flight checks</h2>
+          <a className="rules-jump" href="#agent-rules">Agent rules ↓</a>
+        </header>
+        <div className="ledger-filters" role="group" aria-label="Filter checks by category">
+          {filters.map(({ name, progress }) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>
+            {name} <span>{progress}</span>
+          </button>)}
+        </div>
+        <label className="ledger-filter-select">Category
+          <select value={filter} onChange={event => setFilter(event.target.value)}>
+            {filters.map(({ name, progress }) => <option key={name} value={name}>{name} · {progress}</option>)}
+          </select>
+        </label>
+        {groups.filter(group => filter === 'All' || filter === group.category).map(({ category, items, count }) =>
+          <section className="ledger-group" key={category}>
+            <header><h3>{category}</h3><span>{count} / {items.length}</span></header>
+            <ul>{items.map(item => <li key={item.id} className="ledger-row">
+              <label><input type="checkbox" checked={!!checked[item.id]}
+                onChange={() => setChecked(prev => ({ ...prev, [item.id]: !prev[item.id] }))} />
+                <span>{item.text}</span>
+              </label>
+              <div className="ledger-snippet"><code>{item.commandOrCheck}</code>
+                <CopyButton text={item.commandOrCheck} label="Copy command" />
+              </div>
+              <Link className="ledger-link" to={item.boundarySlug === 'ai-setup' ? '/ai-setup' : '/boundary/' + item.boundarySlug}>Open lab ↗</Link>
+            </li>)}</ul>
+          </section>)}
+      </section>
+      <RulesPanel />
     </div>
-  );
+  </div>;
 }
