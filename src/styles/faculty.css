@@ -1,0 +1,226 @@
+.faculty-page {
+  padding-bottom: 2.5rem;
+}
+
+.faculty-intro {
+  padding: clamp(2rem, 3.6vw, 3.5rem) 0 1.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.faculty-intro h1 {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin: 0.55rem 0 0.85rem;
+  max-width: 18ch;
+}
+
+.faculty-intro__prose {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 68ch;
+  color: var(--ink-2);
+  font-size: 1.02rem;
+  line-height: 1.62;
+}
+
+.faculty-intro__prose strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.faculty-section {
+  padding-top: clamp(2.2rem, 4vw, 3.4rem);
+}
+
+.faculty-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.faculty-section__head h2 {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  letter-spacing: -0.03em;
+}
+
+.faculty-section__note {
+  font-size: 0.92rem;
+  color: var(--ink-3);
+  max-width: 56ch;
+}
+
+/* Classroom format strip */
+.classroom-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line-2);
+}
+
+.classroom-item {
+  padding: 1.25rem 1.35rem;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.classroom-item:first-child {
+  padding-left: 0;
+}
+
+.classroom-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.classroom-item__label {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.classroom-item p {
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .classroom-strip {
+    grid-template-columns: 1fr;
+  }
+  .classroom-item {
+    padding: 1.1rem 0;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .classroom-item:last-child {
+    border-bottom: none;
+  }
+}
+
+/* Grading rows (editorial spreads, not identical boxed cards) */
+.grading-list {
+  border-top: 1px solid var(--line-2);
+}
+
+.grading-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: clamp(1rem, 2.5vw, 2.4rem);
+  padding: 1.45rem 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+
+.grading-row__weight {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 2.6vw, 2.3rem);
+  line-height: 1;
+  color: var(--accent);
+}
+
+.grading-row h3 {
+  font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+  margin-bottom: 0.25rem;
+}
+
+.grading-row__summary {
+  font-size: 0.95rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+  margin-bottom: 0.65rem;
+  max-width: 66ch;
+}
+
+.grading-row__example {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+  border-left: 2px solid var(--accent-line);
+  padding-left: 0.85rem;
+  max-width: 64ch;
+}
+
+@media (max-width: 820px) {
+  .grading-row {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+}
+
+/* Schedule table */
+.faculty-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.faculty-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 660px;
+}
+
+.faculty-table th,
+.faculty-table td {
+  text-align: left;
+  padding: 0.95rem 1rem 0.95rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 0.93rem;
+  line-height: 1.52;
+}
+
+.faculty-table th {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.faculty-table tr:last-child td {
+  border-bottom: none;
+}
+
+.faculty-table__week {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  white-space: nowrap;
+  padding-right: 1.2rem;
+}
+
+.faculty-table__link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+.faculty-table__link:hover {
+  color: var(--accent);
+}
+
+.faculty-footer-note {
+  margin-top: 2rem;
+  padding: 1.2rem 1.35rem;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.faculty-footer-note p {
+  max-width: 62ch;
+  font-size: 0.94rem;
+  color: var(--ink-2);
+}

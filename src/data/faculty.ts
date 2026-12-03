@@ -1,103 +1,139 @@
-export interface SyllabusWeek {
-  week: string;
+export interface SyllabusRow {
+  weeks: string;
   module: string;
-  boundaryRoute: string;
-  focus: string;
-  bloomStage: string;
-  deliverable: string;
+  route: string;
+  inClass: string;
+  turnIn: string;
 }
 
-export interface AssessmentPillar {
+export interface GradingPart {
   title: string;
   weight: string;
-  whyAiProof: string;
-  howItRuns: string;
+  summary: string;
+  example: string;
 }
 
-export const SYLLABUS_WEEKS: SyllabusWeek[] = [
+export interface ClassroomFormat {
+  label: string;
+  detail: string;
+}
+
+export const CLASSROOM_NOTES: ClassroomFormat[] = [
   {
-    week: 'Weeks 1–2',
-    module: 'Track 1 · Building With AI',
-    boundaryRoute: '/ai-setup',
-    focus: 'Coding harnesses, model trade-offs, server-side API key proxies, spend caps, specs & tests as AI guardrails.',
-    bloomStage: 'Configure & Verify',
-    deliverable: 'Configured dev harness + server proxy lab with zero leaked keys in DevTools.',
+    label: 'Lecture (45–60 min)',
+    detail:
+      'Switch on Projector mode, open one boundary, and break CampusHub live on screen. Show the actual Set-Cookie header, OPTIONS preflight, or EXPLAIN plan in Chrome DevTools rather than static slides.',
   },
   {
-    week: 'Weeks 3–4',
-    module: 'Boundary 1 · Browser & Client',
-    boundaryRoute: '/boundary/browser',
-    focus: 'DOM trust model, XSS sinks, Content Security Policy, client validation bypass, async UI race conditions.',
-    bloomStage: 'Inspect & Break',
-    deliverable: 'Audit report + patch fixing 3 planted client bugs in CampusHub.',
+    label: 'Lab (2 hours)',
+    detail:
+      'Instead of starting from an empty folder, students pull a branch with two or three realistic AI-written flaws. They reproduce each bug, patch it with a minimal diff, and add a test that fails before the fix.',
   },
   {
-    week: 'Weeks 5–6',
-    module: 'Boundary 2 · Network & Web Security',
-    boundaryRoute: '/boundary/network',
-    focus: 'HTTP lifecycle, TLS/DNS basics, CORS preflight mechanics, SameSite cookies, CSRF defense.',
-    bloomStage: 'Trace & Defend',
-    deliverable: 'Live DevTools Network capture explaining CORS preflight & CSRF mitigation.',
-  },
-  {
-    week: 'Weeks 7–8',
-    module: 'Boundary 3 · Login, Identity & Access',
-    boundaryRoute: '/boundary/identity',
-    focus: 'PBKDF2/Argon2 salting, HttpOnly cookies, Sessions vs. JWT revocation, OAuth concepts, IDOR/BOLA.',
-    bloomStage: 'Break & Harden',
-    deliverable: 'Auth threat model + passing automated AuthZ ownership test suite.',
-  },
-  {
-    week: 'Weeks 9–10',
-    module: 'Boundary 4 · Reliable Logic & AI Code Review',
-    boundaryRoute: '/boundary/ai-review',
-    focus: 'Reviewing AI-generated PRs: idempotency, race conditions, parameterized SQL, LLM prompt injection.',
-    bloomStage: 'Audit & Justify',
-    deliverable: 'Line-by-line review rejecting and patching a flawed AI pull request.',
-  },
-  {
-    week: 'Week 11',
-    module: 'Boundary 5 · Databases & Performance',
-    boundaryRoute: '/boundary/data',
-    focus: 'Composite B-Tree indexes, EXPLAIN ANALYZE, eliminating N+1 queries, p50 vs. p99 latency.',
-    bloomStage: 'Measure & Optimize',
-    deliverable: 'Before/after EXPLAIN benchmark on 100k seeded rows.',
-  },
-  {
-    week: 'Week 12',
-    module: 'Boundary 6 · Git, npm & Build Output',
-    boundaryRoute: '/boundary/packaging',
-    focus: 'Bundle treemaps, tree-shaking, .env leak audits, package-lock.json supply-chain hygiene, atomic Git history.',
-    bloomStage: 'Inspect & Package',
-    deliverable: 'Clean PR history + bundle size & secret audit script in CI.',
-  },
-  {
-    week: 'Weeks 13–14',
-    module: 'Boundary 7 · Deployment & Incidents',
-    boundaryRoute: '/boundary/deployment',
-    focus: 'Production environments, /readyz probes, expand-and-contract migrations, rollbacks, incident postmortems.',
-    bloomStage: 'Operate & Recover',
-    deliverable: 'Live staging incident drill + 1-page blameless postmortem.',
+    label: 'Prerequisites & cost',
+    detail:
+      'One introductory programming course (C, Python, or Java) is enough—students who have never built a web app start on the Day 0 Primer. Everything runs in the browser or on a laptop with zero paid API keys.',
   },
 ];
 
-export const ASSESSMENT_PILLARS: AssessmentPillar[] = [
+export const GRADING_PARTS: GradingPart[] = [
   {
-    title: 'Audit-First Labs (No Greenfield Essay Grading)',
+    title: 'Bug-hunt & audit labs',
     weight: '40%',
-    whyAiProof: 'Students are handed a realistic AI-generated repository with subtle planted bugs. Asking AI to "rewrite it" fails unless the student diagnoses the exact boundary failure and writes a targeted regression test.',
-    howItRuns: 'Each lab grades three artifacts: reproduction steps, minimal diff fix, and an automated test that fails before the fix and passes after.',
+    summary:
+      'Students inherit a small working repository with subtle planted bugs across auth, queries, or packaging. Telling an assistant to rewrite the whole file is not accepted; credit goes to isolating the exact boundary that failed and writing a tight fix.',
+    example:
+      'Sample submission: steps to reproduce an IDOR leak on /api/grades, a 4-line ownership check, and one automated test asserting 403.',
   },
   {
-    title: '5-Minute Live DevTools Viva',
+    title: 'Five-minute DevTools check-ins',
     weight: '30%',
-    whyAiProof: 'Cannot be outsourced to an LLM. A student who actually understands cookies, CORS, SQL plans, or bundles can point directly to the evidence in Chrome DevTools or terminal output in real time.',
-    howItRuns: 'Instructor asks 2 concrete inspection questions per milestone (e.g., "Show me why document.cookie cannot read your session token").',
+    summary:
+      'At two or three points in the semester, each student sits down with their laptop for five minutes. No slides, no memorized definitions—just open the Network or Application tab and explain what the browser is doing right now.',
+    example:
+      'Sample question: "Log into your app, open Console, run document.cookie, and show me why your session token is or is not there."',
   },
   {
-    title: 'PR Reviews & Blameless Incident Postmortems',
+    title: 'Code reviews & incident write-ups',
     weight: '30%',
-    whyAiProof: 'Tests engineering judgment rather than syntax recall: deciding when to block a merge, when rollback fails on a schema change, and how to prevent recurrence.',
-    howItRuns: 'Students submit structured PR critiques and a final 1-page postmortem after resolving a simulated production incident.',
+    summary:
+      'Most of a working engineer’s week is reading code written by someone else (or by a model) and deciding whether it is safe to merge. Students grade realistic pull requests and write a short postmortem after a staging drill.',
+    example:
+      'Sample deliverable: a one-page incident report explaining why rolling back code failed after a column-drop migration, and how expand-and-contract prevents it.',
+  },
+];
+
+export const SYLLABUS_ROWS: SyllabusRow[] = [
+  {
+    weeks: 'Week 1',
+    module: 'Day 0 Primer & AI setup',
+    route: '/primer',
+    inClass:
+      'Two-computer trust boundary, reading URLs and HTTP responses, using DevTools, setting up an agent harness, and keeping API keys off the client.',
+    turnIn:
+      'A working local server proxy with a spend cap and zero secret keys visible in the Network tab.',
+  },
+  {
+    weeks: 'Weeks 2–3',
+    module: '01 · Browser & client',
+    route: '/boundary/browser',
+    inClass:
+      'Why the browser is untrusted, how innerHTML turns text into script (XSS), why disabled UI buttons are easy to bypass, and stale search responses.',
+    turnIn:
+      'Minimal patch fixing an XSS sink, a client-trusted price field, and an uncanceled fetch race.',
+  },
+  {
+    weeks: 'Weeks 4–5',
+    module: '02 · Network & web security',
+    route: '/boundary/network',
+    inClass:
+      'Origins, CORS preflight (OPTIONS), why CORS is not a server firewall, and how cross-site forms exploit cookies without SameSite.',
+    turnIn:
+      'Annotated DevTools Network capture comparing an allowed origin, a blocked origin, and a stopped CSRF post.',
+  },
+  {
+    weeks: 'Weeks 6–7',
+    module: '03 · Login, identity & access',
+    route: '/boundary/identity',
+    inClass:
+      'Per-user salts with PBKDF2/Argon2, HttpOnly and SameSite cookies, server sessions vs. stateless JWT logout, and AuthN vs. AuthZ (IDOR).',
+    turnIn:
+      'Auth design note plus passing tests proving one logged-in student cannot read another student’s records.',
+  },
+  {
+    weeks: 'Weeks 8–9',
+    module: '04 · Reliable logic & AI code review',
+    route: '/boundary/ai-review',
+    inClass:
+      'Reading plausible AI diffs closely: double-submit race conditions, string-interpolated SQL breaking on O’Neill, and prompt injection in grading helpers.',
+    turnIn:
+      'Line-by-line review comments rejecting a flawed pull request, followed by the patched diff.',
+  },
+  {
+    weeks: 'Week 10–11',
+    module: '05 · Databases & performance',
+    route: '/boundary/data',
+    inClass:
+      'Reading EXPLAIN plans, composite B-tree indexes vs. full table scans, spotting N+1 ORM loops, and why p99 matters more than localhost averages.',
+    turnIn:
+      'Before-and-after query benchmark on 100,000 seeded rows showing index usage and a single JOIN.',
+  },
+  {
+    weeks: 'Week 12',
+    module: '06 · Git, npm & build output',
+    route: '/boundary/packaging',
+    inClass:
+      'What Vite puts in dist/, tree-shaking, VITE_ secret leaks, package-lock.json integrity, typosquatted packages, and clean Git branches you can revert.',
+    turnIn:
+      'A clean PR branch with a passing npm ci check and a build-output audit script.',
+  },
+  {
+    weeks: 'Weeks 13–14',
+    module: '07 · Deployment & incidents',
+    route: '/boundary/deployment',
+    inClass:
+      'Localhost vs. container networking (0.0.0.0), /healthz vs. /readyz database probes, feature flags, and expand-and-contract migrations.',
+    turnIn:
+      'Staging outage exercise and a one-page blameless postmortem.',
   },
 ];
