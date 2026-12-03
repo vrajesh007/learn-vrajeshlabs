@@ -8,14 +8,10 @@ export function HomePage() {
       <header className="course-intro">
         <div className="intro-title">
           <p className="course-label"><span aria-hidden="true" /> Undergraduate computer science</p>
-          <h1>Inside an AI-built app.</h1>
+          <h1>Inside an AI‑built app.</h1>
           <p className="intro-deck">
-            Trace a request through CampusHub. Inspect where AI-generated code fails, then change
-            the implementation and watch the system respond. New to web dev or AI?{' '}
-            <Link to="/primer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>
-              Start with the 3-minute Day 0 Primer
-            </Link>
-            .
+            Trace a CampusHub request, inspect an AI-generated bug, and test the fix.
+            {' '}New here? <Link to="/primer" className="home-primer-link">Start with the Day 0 Primer</Link>.
           </p>
         </div>
         <div className="setup-entry">

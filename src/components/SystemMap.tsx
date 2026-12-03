@@ -4,23 +4,23 @@ import { BOUNDARIES } from '../data/curriculum';
 import { ArchitectureGlyph } from './ArchitectureGlyph';
 
 const parts = [
-  { name: 'Browser', zone: 'Client', x: 105, y: 92, mx: 83, my: 68 },
-  { name: 'Network', zone: 'Edge', x: 320, y: 92, mx: 255, my: 68 },
-  { name: 'Identity', zone: 'Server', x: 537, y: 92, mx: 83, my: 219 },
-  { name: 'Code review', zone: 'Server', x: 353, y: 263, mx: 255, my: 219 },
-  { name: 'Database', zone: 'Data', x: 752, y: 92, mx: 83, my: 369 },
-  { name: 'Packaging', zone: 'Build', x: 106, y: 263, mx: 255, my: 369 },
-  { name: 'Deployment', zone: 'Build', x: 691, y: 263, mx: 171, my: 505 },
+  { name: 'Browser', zone: 'Client', x: 105, y: 92, mx: 83, my: 34 },
+  { name: 'Network', zone: 'Edge', x: 320, y: 92, mx: 255, my: 34 },
+  { name: 'Identity', zone: 'Server', x: 537, y: 92, mx: 83, my: 135 },
+  { name: 'Code review', zone: 'Server', x: 353, y: 263, mx: 255, my: 135 },
+  { name: 'Database', zone: 'Data', x: 752, y: 92, mx: 83, my: 237 },
+  { name: 'Packaging', zone: 'Build', x: 106, y: 263, mx: 255, my: 237 },
+  { name: 'Deployment', zone: 'Build', x: 691, y: 263, mx: 171, my: 339 },
 ];
 
 const wires = [
-  { ends: [0,1], d: 'M144 92 C207 92 218 80 275 88', m: 'M118 67 Q166 56 219 66', label: 'HTTP', x: 209, y: 77, mx: 170, my: 52 },
-  { ends: [1,2], d: 'M364 91 C411 91 434 76 505 91', m: 'M272 106 C311 178 80 132 79 192', label: 'Cookie', x: 434, y: 73, mx: 180, my: 143 },
-  { ends: [2,3], d: 'M521 122 C513 184 380 166 358 232', m: 'M108 219 Q162 203 219 217' },
-  { ends: [3,4], d: 'M393 251 C465 251 470 190 570 190 S708 199 739 128', m: 'M269 253 C311 318 108 278 88 343', label: 'SQL', x: 588, y: 180, mx: 169, my: 288 },
-  { ends: [5,0], d: 'M79 240 C43 204 37 154 64 117', m: 'M285 353 C334 342 330 193 328 90 Q327 13 93 26', build: true },
-  { ends: [5,6], d: 'M147 274 C212 276 205 341 281 341 L520 341 C600 341 594 272 654 272', m: 'M248 401 Q254 465 197 483', build: true, label: 'CI / Build', x: 479, y: 332, mx: 263, my: 453 },
-  { ends: [3,6], d: 'M390 262 C477 262 545 244 649 261', m: 'M289 241 C328 287 320 467 210 505', build: true },
+  { ends: [0,1], d: 'M144 92 C207 92 218 80 275 88', m: 'M109 36 Q166 25 230 35', label: 'HTTP', x: 209, y: 77, mx: 170, my: 23 },
+  { ends: [1,2], d: 'M364 91 C411 91 434 76 505 91', m: 'M278 54 C303 107 83 82 80 113', label: 'Cookie', x: 434, y: 73, mx: 180, my: 88 },
+  { ends: [2,3], d: 'M521 122 C513 184 380 166 358 232', m: 'M105 137 Q165 126 230 136' },
+  { ends: [3,4], d: 'M393 251 C465 251 470 190 570 190 S708 199 739 128', m: 'M278 156 C316 205 106 185 88 217', label: 'SQL', x: 588, y: 180, mx: 169, my: 189 },
+  { ends: [5,0], d: 'M79 240 C43 204 37 154 64 117', m: 'M283 227 C332 222 332 112 328 55 Q327 1 90 7', build: true },
+  { ends: [5,6], d: 'M147 274 C212 276 205 341 281 341 L520 341 C600 341 594 272 654 272', m: 'M239 258 Q204 277 190 319', build: true, label: 'CI / Build', x: 479, y: 332, mx: 218, my: 309 },
+  { ends: [3,6], d: 'M390 262 C477 262 545 244 649 261', m: 'M285 148 C326 177 336 312 202 339', build: true },
 ];
 
 const narrowCanvas = window.matchMedia('(max-width: 650px)');
@@ -42,7 +42,7 @@ export function SystemMap() {
       <div className="atlas-layout">
         <div className="drawing-sheet">
           <div className="drawing-legend"><span>Request path</span><span>Build path</span></div>
-          <svg className="architecture" viewBox={mobile ? '0 0 350 578' : '0 0 854 350'} aria-label="CampusHub architecture. Select a boundary to open its studio.">
+          <svg className="architecture" viewBox={mobile ? '0 0 350 403' : '0 0 854 350'} aria-label="CampusHub architecture. Select a boundary to open its studio.">
             <defs>
               <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 1 1 -1M0 4 4 0M3 5 5 3" stroke="#9e906d" strokeWidth=".85" /></pattern>
             </defs>
@@ -62,10 +62,12 @@ export function SystemMap() {
                 onMouseEnter={() => setSelected(index)} onFocus={() => setSelected(index)}
                 className={`drawing-node ${selected === index ? 'is-selected' : ''}`}>
                 <g transform={`translate(${x} ${y})`}>
-                  <rect x="-78" y="-60" width="156" height="131" className="node-target" rx="3" />
+                  <rect x="-78" y={mobile ? -34 : -60} width="156" height={mobile ? 89 : 131} className="node-target" rx="3" />
+                  <g transform={mobile ? 'scale(.72)' : undefined}>
                   <path d="m-49 26 43 -21 53 15 -36 22Z" fill="url(#hatch)" />
                   <ellipse className="node-registration" cx="0" cy="20" rx="66" ry="26" /><g className="node-object"><ArchitectureGlyph kind={boundary.slug} /></g>
-                  <g className="node-caption" transform="translate(0 56)">
+                  </g>
+                  <g className="node-caption" transform={mobile ? 'translate(0 41)' : 'translate(0 56)'}>
                     <text textAnchor="middle"><tspan className="node-index">{String(index+1).padStart(2,'0')}</tspan><tspan dx="6">{part.name}</tspan></text>
                     <text textAnchor="middle" y="17" className="node-zone">{part.zone}</text>
                   </g>

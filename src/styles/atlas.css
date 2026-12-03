@@ -142,3 +142,4 @@
  .drawing-sheet {padding:1.4rem .35rem .55rem;}
  .drawing-legend {top:.45rem;}
 }
+.home-primer-link {color:var(--accent);text-decoration:underline;text-underline-offset:.18em;white-space:nowrap;}
