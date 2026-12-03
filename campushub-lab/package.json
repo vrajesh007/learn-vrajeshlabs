@@ -1,0 +1,16 @@
+{
+  "name": "campushub-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Real runnable Node + SQLite CampusHub starter app with planted AI-generated security and performance bugs for student audit labs.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "start:hardened": "LAB_MODE=hardened node src/server.mjs",
+    "test": "node --test tests/security-audit.mjs",
+    "test:hardened": "LAB_MODE=hardened node --test tests/security-audit.mjs"
+  }
+}
