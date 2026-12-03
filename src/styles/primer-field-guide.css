@@ -1,0 +1,82 @@
+.primer-field-guide { margin-top:clamp(2.6rem,5vw,5rem); }
+.fg-workbench { --inset:clamp(1rem,2.2vw,2rem); }
+.fg-workbench h3 { font-size:clamp(1.45rem,2.1vw,2rem); color:inherit; }
+.fg-workbench a { display:inline-block; font-weight:550; font-size:.87rem; text-decoration:underline; text-underline-offset:.22em; margin-top:.5rem; }
+.fg-browser-head { display:flex; align-items:center; gap:1.2rem; background:#393931; color:#f3ecde; padding:.35rem var(--inset) 0; }
+.fg-browser-head .bw-browser-tab { border-radius:.35rem .35rem 0 0; padding:.35rem .85rem; font-size:.8rem; }
+.fg-address-sheet { padding:1.2rem var(--inset) .85rem; }
+.fg-location { position:relative; display:flex; align-items:center; gap:.75rem; padding:0 .8rem; background:#fffcf3; border:1px solid var(--sheet-rule); border-radius:.45rem; margin:.75rem 0 3.5rem; }
+.fg-url,.fg-origin { display:inline-flex; align-items:center; }
+.fg-origin { position:relative; }
+.fg-url button { padding:.6rem 0; border:0; color:var(--sheet-ink); font:500 clamp(.82rem,1.4vw,1.23rem)/1.25 var(--mono); white-space:pre; }
+.fg-url button[aria-pressed=true] { background:#ebd8ae; box-shadow:inset 0 -2px #92682d; }
+.fg-url button:hover { background:#eee3ca; }
+.fg-url button:focus-visible { outline:2px solid #73511b; outline-offset:-2px; }
+.fg-bracket { pointer-events:none; position:absolute; top:calc(100% + .45rem); left:0; width:100%; text-align:center; font:550 .76rem/1.2 var(--sans); color:#695127; }
+.fg-bracket::before { content:''; display:block; height:.4rem; border:1px solid currentColor; border-top:0; margin-bottom:.22rem; }
+.fg-bracket small { font:400 .7rem var(--mono); }
+.fg-address-notes,.fg-envelope,.fg-tool-content { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fg-address-notes { gap:1.6rem; }
+.fg-address-notes h4 { font:500 1.25rem var(--serif); color:var(--sheet-ink); margin-bottom:.25rem; }
+.fg-workbench p { line-height:1.45; max-width:70ch; }
+.fg-why,.fg-check { border-left:1px solid var(--sheet-rule); padding-left:1.2rem; }
+.fg-origin-note { margin-top:.85rem; color:var(--sheet-faint); font-size:.85rem; }
+.fg-http { border-top:1px solid var(--sheet-rule); }
+.fg-http-bar,.fg-tools>header { display:flex; align-items:center; justify-content:space-between; gap:.5rem 1rem; flex-wrap:wrap; padding:.65rem var(--inset); }
+.fg-http-bar { background:#e1d9c7; border-bottom:1px solid var(--sheet-rule); }
+.fg-statuses,.fg-shortcuts { display:flex; align-items:center; gap:.35rem; }
+.fg-workbench [data-family='2xx'] { --status:#2f634a; }
+.fg-workbench [data-family='4xx'] { --status:#7f5416; }
+.fg-workbench [data-family='5xx'] { --status:#993e30; }
+.fg-statuses button,.fg-family { display:inline-flex; align-items:center; gap:.35rem; padding:.28rem .52rem; font:500 .81rem var(--mono); border:1px solid transparent; border-radius:3px; color:var(--status); }
+.fg-statuses button:before,.fg-family:before {content:'';width:.45rem;height:.45rem;border-radius:50%;background:currentColor;}
+.fg-statuses button[aria-pressed=true],.fg-statuses button:hover { background:#fffaee;border-color:var(--status); }
+.fg-envelope { background:#f7f2e6; }
+.fg-envelope section { padding:1rem var(--inset); min-width:0; }
+.fg-envelope section+section { border-left:1px dashed var(--sheet-rule); }
+.fg-envelope h4 { display:flex; align-items:center; gap:.6rem; font:500 1.35rem var(--serif); color:var(--sheet-ink); }
+.fg-family { border:1px solid var(--sheet-rule); font-size:.7rem; }
+.fg-envelope small,.fg-check h4 { display:block; font:500 .73rem var(--mono); }
+.fg-envelope small { color:var(--sheet-faint); margin:.65rem 0 .15rem; }
+.fg-envelope code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; font:.85rem/1.55 var(--mono); }
+.fg-status-line { color:var(--status); }
+.fg-http-reading { padding:.65rem var(--inset) .9rem; border-top:1px solid var(--sheet-rule); }
+.fg-http-reading strong { font:500 1.2rem var(--serif); }
+.fg-http-reading p { font-size:.9rem; }
+.fg-http-reading p+p { margin-top:.3rem; }
+.fg-tools { background:#252820; color:#edeadc; --tool-rule:#626657; --tool-accent:#e8c887; }
+.fg-tools>header { border-bottom:1px solid var(--tool-rule); }
+.fg-shortcuts { font:.72rem var(--mono); }
+.fg-shortcuts kbd { padding:.18rem .4rem; border:1px solid var(--tool-rule); border-bottom-width:2px; border-radius:3px; }
+.fg-tool-tabs { display:flex; padding-inline:var(--inset); border-bottom:1px solid var(--tool-rule); }
+.fg-tool-tabs button { padding:.6rem .8rem; font-size:.9rem; }
+.fg-tool-tabs button[aria-selected=true] { color:var(--tool-accent); box-shadow:inset 0 -2px currentColor; }
+.fg-tool-content { gap:1.6rem; padding:1rem var(--inset) 1.25rem; }
+.fg-tool-content small { display:block; margin-top:.4rem; font:.75rem var(--mono); }
+.fg-check { border-color:var(--tool-rule); }
+.fg-check h4,.fg-check a { color:var(--tool-accent); }
+.fg-check h4 { margin-bottom:.3rem; }
+[data-theme='light'] .fg-browser-head,[data-theme='light'] .fg-http-bar { background:#e5dfd0; color:#302e25; }
+[data-theme='light'] .fg-browser-head .bw-browser-tab { background:#faf7ed; color:#38382d; }
+[data-theme='light'] .fg-envelope { background:#fffdf6; }
+[data-theme='light'] .fg-tools { background:#e4e8dc; color:#30392c; --tool-rule:#a4ac99; --tool-accent:#37563e; }
+@media(prefers-reduced-motion:no-preference){
+  .fg-selection { animation:fg-arrive .18s ease-out; }
+  @keyframes fg-arrive { from {opacity:.55;transform:translateY(2px)} to {opacity:1;transform:none} }
+}
+@media(max-width:720px){
+  .fg-workbench { --inset:.8rem; }
+  .fg-location { container-type:inline-size; padding:0 .25rem; margin-bottom:4rem; }
+  .fg-lock { display:none; }
+  .fg-url button { font-size:min(.9rem,3.18cqw); padding-block:.85rem; }
+  .fg-bracket small { display:block; font-size:.61rem; }
+  .fg-address-notes,.fg-envelope,.fg-tool-content { grid-template-columns:minmax(0,1fr); gap:.75rem; }
+  .fg-why,.fg-check { padding-left:0; border-left:0; }
+  .fg-check { padding-top:.65rem; border-top:1px solid var(--tool-rule); }
+  .fg-envelope {gap:0;}
+  .fg-envelope section+section { border-left:0; border-top:1px dashed var(--sheet-rule); }
+  .fg-tool-tabs { padding:0 .3rem; }
+  .fg-tool-tabs button { padding:.6rem .45rem; font-size:.8rem; }
+}
+.fg-address-title {display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;}
+.fg-address-title small {font:.74rem var(--mono);color:var(--sheet-faint);}
