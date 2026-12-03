@@ -1,4 +1,4 @@
-# `learn.vrajeshlabs.com` — Interactive CS Systems Studio
+# Learn with Vrajesh Labs (`learn.vrajeshlabs.com`)
 
 An interactive undergraduate computer science course studio built by Vrajesh Trivedi to teach what AI-assisted coding hides: **Track 1 (Building With AI: Harnesses, Models & API Keys)** plus **Track 2 (The 7 System Boundaries)** centered on one consistent application (**CampusHub**).
 

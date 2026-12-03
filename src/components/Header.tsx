@@ -23,8 +23,7 @@ export function Header() {
             <path d="m2 11 14-8 14 8-14 8Z" fill="currentColor" />
             <path d="m2 17 14 8 14-8M2 22l14 8 14-8" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
-          <span className="brand__name">Systems Studio</span>
-          <span className="brand__sub">Vrajesh Trivedi</span>
+          <span className="brand__name">Learn with Vrajesh Labs</span>
         </Link>
 
         <nav
